@@ -1,0 +1,31 @@
+# OS
+.DS_Store
+
+# Generated
+graphify-out/
+
+# Heavy binary source photos (enter the site via Sanity assets, see docs/PRD.md)
+_reference/imagens/
+
+# Dependencies & builds (for later phases)
+node_modules/
+.next/
+.env*
+!.env.example
+
+# superpowers brainstorm sessions
+.superpowers/
+
+# Next.js build outputs
+/out/
+next-env.d.ts
+.vercel
+*.tsbuildinfo
+
+# playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+.playwright-mcp/
+package-lock.json
