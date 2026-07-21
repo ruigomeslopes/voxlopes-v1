@@ -1,0 +1,69 @@
+{
+  "category": "videojogos",
+  "articles": [
+    {
+      "slug": {"pt": "balatro-o-poker-que-nos-vicia", "en": "balatro-the-poker-that-hooks-you"},
+      "title": {"pt": "Balatro: o póquer que nos vicia", "en": "Balatro: the poker that hooks you"},
+      "excerpt": {"pt": "Um baralho de cartas, coringas e combinações absurdas. O Balatro é um dos roguelikes mais viciantes que joguei em anos.", "en": "A deck of cards, jokers and absurd combos. Balatro is one of the most addictive roguelikes I have played in years."},
+      "publishedDaysAgo": 5,
+      "meta": {"platforms": ["PC", "Switch"], "rating": 9, "status": "finished", "completion": "platinum", "hallOfFame": true, "hoursPlayed": 42, "screenshots": ["SHOT", "SHOT"]},
+      "body": [
+        {"style": "h2", "pt": "Um jogo que não devia funcionar tão bem", "en": "A game that should not work this well"},
+        {"style": "normal", "pt": "À primeira vista, o Balatro parece uma releitura de póquer. Tens uma mão de cartas, jogas combinações e ganhas pontos. Simples demais para ser interessante, pensei eu. Estava completamente enganado.", "en": "At first glance, Balatro looks like a poker retelling. You have a hand of cards, play combinations and earn points. Too simple to be interesting, I thought. I was completely wrong."},
+        {"style": "normal", "pt": "O que torna o jogo especial é o sistema de coringas — itens que modificam regras fundamentais do baralho de formas cada vez mais absurdas. Uma corrida começa de forma modesta e, em poucas rondas, estás a multiplicar pontos por milhares com combinações que seriam impossíveis num jogo de póquer real.", "en": "What makes the game special is the joker system — items that modify fundamental deck rules in increasingly absurd ways. A run starts modestly and, within a few rounds, you are multiplying points by thousands with combos that would be impossible in a real poker game."},
+        {"style": "blockquote", "pt": "\"Mais uma ronda\" são as três palavras mais perigosas do Balatro.", "en": "\"One more round\" are the three most dangerous words in Balatro."},
+        {"style": "h2", "pt": "Estética e ritmo", "en": "Aesthetics and pacing"},
+        {"style": "normal", "pt": "A direção artística tem uma estética retro-sintética com paleta de néon que combina perfeitamente com a banda sonora lo-fi. Nada distrai — tudo convida a ficar mais um bocado. O ciclo de jogo é curto o suficiente para caber numa pausa, longo o suficiente para te roubar a tarde.", "en": "The art direction has a retro-synthetic aesthetic with a neon palette that pairs perfectly with the lo-fi soundtrack. Nothing distracts — everything invites you to stay a little longer. The game loop is short enough to fit in a break, long enough to steal your afternoon."},
+        {"style": "normal", "pt": "Acabei a minha primeira corrida vencedora com seis horas no contador. As seguintes foram ainda mais longas. Não me arrependo de nenhuma.", "en": "I finished my first winning run with six hours on the counter. The subsequent ones were even longer. I regret none of them."}
+      ]
+    },
+    {
+      "slug": {"pt": "elden-ring-shadow-of-the-erdtree-a-meio-caminho", "en": "elden-ring-shadow-of-the-erdtree-halfway-through"},
+      "title": {"pt": "Elden Ring — Shadow of the Erdtree: a meio caminho", "en": "Elden Ring — Shadow of the Erdtree: halfway through"},
+      "excerpt": {"pt": "A expansão que deveria ter jogado há meses. Impressões de alguém que ainda está a tentar sobreviver à primeira grande área.", "en": "The expansion I should have played months ago. Impressions from someone still trying to survive the first major area."},
+      "publishedDaysAgo": 11,
+      "meta": {"platforms": ["PS5", "PC"], "rating": 8, "status": "playing", "completion": "none", "hallOfFame": false, "hoursPlayed": 60},
+      "body": [
+        {"style": "h2", "pt": "Regressar às Terras Intermédias", "en": "Returning to the Lands Between"},
+        {"style": "normal", "pt": "Passei mais de cento e vinte horas no Elden Ring base. Conhecia os movimentos dos inimigos, sabia quando atacar, quando recuar. Chegar ao Shadow of the Erdtree foi como aprender tudo de novo — e isso é precisamente o que a FromSoftware pretendia.", "en": "I spent more than one hundred and twenty hours in the base Elden Ring. I knew enemy movesets, knew when to attack, when to back off. Arriving at Shadow of the Erdtree felt like learning everything again — and that is precisely what FromSoftware intended."},
+        {"style": "normal", "pt": "A nova região, o Reino das Sombras, é visualmente impressionante. Há uma qualidade melancólica na paisagem — campos dourados que escondem horror, ruínas que sugerem uma civilização esquecida. A FromSoftware continua sem rival na construção de ambientes com lore implícito.", "en": "The new region, the Realm of Shadow, is visually stunning. There is a melancholic quality to the landscape — golden fields concealing horror, ruins hinting at a forgotten civilisation. FromSoftware remains unrivalled in building environments with implied lore."},
+        {"style": "h2", "pt": "Dificuldade: um ajuste de expectativas", "en": "Difficulty: an adjustment of expectations"},
+        {"style": "normal", "pt": "Os primeiros inimigos da expansão desfizeram-me várias vezes antes de perceber o novo sistema de escalamento. As Bênçãos Scadutree aumentam progressivamente a tua defesa e ataque — sem as colecionar, a expansão é punitiva até para veteranos.", "en": "The first expansion enemies downed me several times before I understood the new scaling system. Scadutree Blessings progressively boost your defence and attack — without collecting them, the expansion is punishing even for veterans."},
+        {"style": "normal", "pt": "Ainda não terminei — estou algures a meio da segunda zona grande — mas o que vi até agora justifica completamente o preço. A qualidade do design de bosses mantém-se ao nível do jogo base, o que é dizer muito.", "en": "I have not finished yet — I am somewhere halfway through the second major zone — but what I have seen so far completely justifies the price. Boss design quality remains on par with the base game, which is saying a lot."},
+        {"style": "normal", "pt": "Vou publicar uma análise completa quando terminar. Por agora, estou a saborear o processo.", "en": "I will publish a full review when I finish. For now, I am savouring the process."}
+      ]
+    },
+    {
+      "slug": {"pt": "disco-elysium-na-lista-de-espera", "en": "disco-elysium-on-the-waiting-list"},
+      "title": {"pt": "Disco Elysium: na lista de espera há demasiado tempo", "en": "Disco Elysium: on the waiting list for too long"},
+      "excerpt": {"pt": "Um dos RPGs mais aclamados da última década continua intocado na minha biblioteca. É tempo de falar sobre isso.", "en": "One of the most acclaimed RPGs of the last decade is still untouched in my library. It is time to talk about that."},
+      "publishedDaysAgo": 19,
+      "meta": {"platforms": ["PC"], "rating": 10, "status": "backlog", "completion": "none", "hallOfFame": false},
+      "body": [
+        {"style": "h2", "pt": "O problema de ter demasiados jogos", "en": "The problem of having too many games"},
+        {"style": "normal", "pt": "O Disco Elysium ficou na minha biblioteca do Steam em Novembro de 2019, comprado numa promoção com a intenção sincera de jogar naquele mesmo fim de semana. Hoje, em 2026, continua intocado. Tenho vergonha suficiente para escrever sobre isso.", "en": "Disco Elysium has been sitting in my Steam library since November 2019, bought in a sale with the sincere intention of playing it that very weekend. Today, in 2026, it remains untouched. I have enough shame to write about it."},
+        {"style": "normal", "pt": "Não é falta de interesse — é excesso de opções. O backlog moderno é uma tirano silencioso. Cada novo lançamento empurra os anteriores para baixo da pilha, e jogos que merecem atenção total acabam esquecidos por meses, depois por anos.", "en": "It is not lack of interest — it is an excess of options. The modern backlog is a silent tyrant. Each new release pushes previous ones further down the pile, and games that deserve full attention end up forgotten for months, then years."},
+        {"style": "blockquote", "pt": "\"Vou jogar no próximo fim de semana\" — eu, em 2019, 2020, 2021, 2022, 2023, 2024 e 2025.", "en": "\"I will play it next weekend\" — me, in 2019, 2020, 2021, 2022, 2023, 2024 and 2025."},
+        {"style": "h2", "pt": "Porquê agora?", "en": "Why now?"},
+        {"style": "normal", "pt": "Comecei a escrever esta peça como compromisso público: o Disco Elysium vai ser o próximo jogo que termino, sem desculpas. A comunidade à sua volta, as análises que li ao longo dos anos, as referências que aparecem em conversas sobre narrativa em videojogos — tudo aponta para uma experiência única.", "en": "I started writing this piece as a public commitment: Disco Elysium will be the next game I finish, no excuses. The community around it, the reviews I have read over the years, the references that appear in conversations about video game narrative — everything points to a unique experience."},
+        {"style": "normal", "pt": "Prometido. Artigo de análise completa a caminho — talvez não para o mês que vem, mas para este verão, com certeza.", "en": "Promised. Full review article on the way — perhaps not next month, but this summer, for certain."}
+      ]
+    },
+    {
+      "slug": {"pt": "hades-ii-um-roguelike-quase-perfeito", "en": "hades-ii-an-almost-perfect-roguelike"},
+      "title": {"pt": "Hades II: um roguelike quase perfeito", "en": "Hades II: an almost perfect roguelike"},
+      "excerpt": {"pt": "A Supergiant repetiu a fórmula e melhorou-a. Terminei a campanha principal e cada corrida foi uma alegria.", "en": "Supergiant repeated the formula and improved it. I finished the main campaign and every run was a joy."},
+      "publishedDaysAgo": 30,
+      "meta": {"platforms": ["PC"], "rating": 9, "status": "finished", "completion": "completed", "hallOfFame": true, "hoursPlayed": 25, "screenshots": ["SHOT"]},
+      "body": [
+        {"style": "h2", "pt": "A herança de um clássico", "en": "The legacy of a classic"},
+        {"style": "normal", "pt": "O primeiro Hades é, para muitos, o roguelike de referência da última década. Pegar nessa herança e construir uma sequela à altura era uma tarefa intimidante. A Supergiant não só conseguiu como, em vários aspetos, superou o original.", "en": "The first Hades is, for many, the reference roguelike of the last decade. Taking that legacy and building a worthy sequel was an intimidating task. Supergiant not only managed it but, in several respects, surpassed the original."},
+        {"style": "normal", "pt": "Desta vez controlamos Melinoë, a princesa bruxa do submundo, numa cruzada contra Crono. O sistema de combate ganhou uma camada de magia que reescreve completamente o ritmo das corridas — gerir o medidor de Magick tornou-se tão importante como esquivar.", "en": "This time we control Melinoë, the witch princess of the underworld, on a crusade against Chronos. The combat system gained a magic layer that completely rewrites the pace of runs — managing the Magick meter became as important as dodging."},
+        {"style": "blockquote", "pt": "Cada morte ensina algo. Cada corrida conta uma história nova.", "en": "Every death teaches something. Every run tells a new story."},
+        {"style": "h2", "pt": "Narrativa e ritmo", "en": "Narrative and pacing"},
+        {"style": "normal", "pt": "A escrita continua a ser o ouro da Supergiant. As dezenas de personagens têm diálogos que evoluem corrida após corrida, recompensando quem persiste. Terminei a campanha principal com vinte e cinco horas no contador e a vontade de continuar permanece intacta.", "en": "The writing remains Supergiant's gold. The dozens of characters have dialogue that evolves run after run, rewarding those who persist. I finished the main campaign with twenty-five hours on the counter and the urge to keep going remains intact."},
+        {"style": "normal", "pt": "Se há uma crítica a fazer, é que a sequela joga demasiado pelo seguro na estrutura. Mas quando a fórmula é esta, é difícil pedir mudanças.", "en": "If there is one criticism to make, it is that the sequel plays it too safe with the structure. But when the formula is this good, it is hard to ask for changes."}
+      ]
+    }
+  ]
+}

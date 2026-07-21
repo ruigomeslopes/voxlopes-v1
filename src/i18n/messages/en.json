@@ -1,0 +1,278 @@
+{
+  "Common": {
+    "backToTop": "Back to top"
+  },
+  "HomePage": {
+    "label": "Rui Lopes",
+    "headline": "Reflections on a <em>Culturated</em> Life.",
+    "narrative": "I'm driven by capturing the brightest moments and putting them into words. This is where you can <pubs>read all about it</pubs>. From <books>books</books> to the astonishing <games>video game world</games>, through my <travel>traveling experiences</travel> and my <football>views on football</football>.",
+    "photoAlt": "Rui Lopes at the Emirates stadium",
+    "scrollHint": "Scroll down",
+    "gatewayKicker": "Explore",
+    "gatewayTitle": "Four worlds, one voice",
+    "cardBlurb": {
+      "futebol": "Stand chronicles and Champions League nights.",
+      "livros": "Reads, highlights and a shelf that never stops.",
+      "videojogos": "Campaigns, platinums and the endless backlog.",
+      "viagens": "Maps, stamps and the next destinations."
+    }
+  },
+  "Dock": {
+    "label": "Main navigation",
+    "skipToContent": "Skip to content",
+    "menu": "Menu",
+    "home": "Home",
+    "about": "About",
+    "cv": "CV",
+    "publications": "Publications",
+    "football": "Football",
+    "travel": "Travel",
+    "books": "Books",
+    "games": "Games",
+    "settings": "Settings",
+    "contact": "Contact"
+  },
+  "Settings": {
+    "title": "Settings",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "accent": "Accent color",
+    "language": "Language",
+    "accents": {
+      "default": "Earth",
+      "livros": "Books",
+      "futebol": "Football",
+      "videojogos": "Games",
+      "viagens": "Travel"
+    }
+  },
+  "Publications": {
+    "title": "Publications",
+    "description": "All of Rui Lopes's publications — books, football, games and travel.",
+    "all": "All",
+    "empty": "No publications for this filter.",
+    "filterLabel": "Filter by theme",
+    "subFilterLabel": "Filter by status"
+  },
+  "Cv": {
+    "title": "Curriculum",
+    "description": "Rui Lopes's curriculum — experience, education and skills.",
+    "download": "Download CV (PDF)",
+    "experience": "Experience",
+    "education": "Education",
+    "skills": "Skills",
+    "languages": "Languages",
+    "certificates": "Certificates",
+    "awards": "Awards",
+    "volunteering": "Volunteering",
+    "present": "Present",
+    "kicker": "Journey"
+  },
+  "About": {
+    "title": "About me",
+    "description": "Who Rui Lopes is — background, interests and travel map.",
+    "cvCta": "See my curriculum",
+    "mapTitle": "Where I've been",
+    "mapKicker": "Where I've been"
+  },
+  "Livros": {
+    "title": "Books",
+    "description": "Readings, notes and recommendations by Rui Lopes.",
+    "lampOn": "Turn off the lamp",
+    "lampOff": "Turn on the lamp",
+    "readingNow": "reading now",
+    "nextRead": "next read",
+    "emptySpotlight": "Nothing in the spotlight right now.",
+    "prev": "Previous",
+    "next": "Next",
+    "ledgerTitle": "The reading ledger",
+    "stat": {
+      "read": "read",
+      "reading": "reading",
+      "wishlist": "wishlist",
+      "pages": "pages"
+    },
+    "counters": {
+      "read": "read",
+      "reading": "reading",
+      "wishlist": "wishlist"
+    },
+    "shelfTitle": "The shelf",
+    "timelineTitle": "Reading journal",
+    "emptyTimeline": "No reviews published yet.",
+    "wishlistTitle": "To read",
+    "wishlistBadge": "wishlist",
+    "emptyWishlist": "Wishlist is empty.",
+    "coverWallTitle": "The bookcase",
+    "lightbox": {
+      "close": "Close",
+      "of": "of",
+      "prev": "Previous",
+      "next": "Next"
+    },
+    "ctaBand": "Next chapter",
+    "ctaBandSub": "See all readings",
+    "fallbackHeading": "Books",
+    "fallbackIntro": "Reading notes — from what stayed with me to what's next in line.",
+    "fallbackLampPrompt": "Turn on the lamp to see what I'm reading."
+  },
+  "Futebol": {
+    "title": "Football",
+    "description": "Stadiums visited and football writing by Rui Lopes.",
+    "fallbackHeading": "Football",
+    "fallbackIntro": "Every pin a trip, every pitch a story.",
+    "heroFeatured": "Latest night",
+    "heroEmpty": "Next destination",
+    "scoreboardTitle": "The Scoreboard",
+    "scoreboard": {
+      "stadiums": "stadiums",
+      "countries": "countries",
+      "matches": "matches seen",
+      "goals": "goals witnessed"
+    },
+    "panteaoTitle": "Pantheon",
+    "panteaoCarousel": "Legendary stadiums",
+    "timelineTitle": "The Calendar",
+    "emptyTimeline": "No stadiums recorded yet.",
+    "wishlistTitle": "Still to Conquer",
+    "wishlistSubtitle": "Next stadiums on the list",
+    "emptyWishlist": "Empty list — all conquered.",
+    "galleryTitle": "The Stand",
+    "lightbox": {"close": "Close", "of": "of", "prev": "Previous", "next": "Next"},
+    "writingsTitle": "The Final Whistle",
+    "cta": "See all articles",
+    "emptyWritings": "No articles published yet.",
+    "ctaBand": "Next match",
+    "ctaBandSub": "The ball keeps rolling"
+  },
+  "Videojogos": {
+    "title": "Games",
+    "description": "Games Rui Lopes is playing, has finished, and has on the list.",
+    "counters": {
+      "playing": "playing",
+      "finished": "finished",
+      "backlog": "backlog"
+    },
+    "nowPlaying": "now playing",
+    "nextUp": "next up",
+    "emptySpotlight": "Nothing in the spotlight right now.",
+    "fallbackHeading": "Games",
+    "fallbackIntro": "What I'm playing, what I've finished, what's queued up.",
+    "ratingOutOf": "/10",
+    "odometerTitle": "By the numbers",
+    "odometer": {"finished": "finished", "platinums": "platinums", "hours": "hours", "backlog": "in backlog"},
+    "hoursSuffix": "h",
+    "hallOfFameTitle": "Hall of Fame",
+    "hallOfFameCarousel": "Hall of Fame games",
+    "questLogTitle": "Quest Log",
+    "questLogSubtitle": "upcoming quests",
+    "emptyQuestLog": "No quests queued.",
+    "trophyTitle": "Trophies",
+    "platinumBadge": "Platinum",
+    "emptyTrophies": "No trophies yet.",
+    "labTitle": "Capture Lab",
+    "pressStart": "PRESS START",
+    "pressStartSub": "continue to all games",
+    "lightbox": {"close": "Close", "of": "of", "prev": "Previous", "next": "Next"}
+  },
+  "Viagens": {
+    "title": "Travel",
+    "description": "Places Rui Lopes has visited and wishlisted.",
+    "fallbackHeading": "Travel",
+    "fallbackIntro": "Where I've set foot and where I want to. Every pin a memory.",
+    "heroFeatured": "Featured",
+    "heroEmpty": "Next destination",
+    "ledgerTitle": "The Log",
+    "ledger": {
+      "locais": "places",
+      "paises": "countries",
+      "continentes": "continents",
+      "wishlist": "wishlist"
+    },
+    "featuredTitle": "Featured",
+    "featuredCarousel": "Standout trips",
+    "timelineTitle": "The Itinerary",
+    "emptyTimeline": "No places logged yet.",
+    "wishlistTitle": "To Visit",
+    "wishlistSubtitle": "Next destinations on the list",
+    "emptyWishlist": "Empty list — all visited.",
+    "galleryTitle": "The Gallery",
+    "lightbox": {
+      "close": "Close",
+      "of": "of",
+      "prev": "Previous",
+      "next": "Next"
+    },
+    "ctaBand": "Next destination",
+    "ctaBandSub": "The world keeps calling"
+  },
+  "Article": {
+    "author": "Author",
+    "rating": "Rating",
+    "status": "Status",
+    "platforms": "Platforms",
+    "country": "Country",
+    "subtype": "Type",
+    "club": "Club",
+    "backToPublications": "See all publications",
+    "bookStatus": {"reading": "Reading", "read": "Read", "wishlist": "Wishlist"},
+    "gameStatus": {"playing": "Playing", "finished": "Finished", "backlog": "Backlog"},
+    "travelStatus": {"done": "Visited", "wishlist": "Wishlist"},
+    "footballSubtype": {"analysis": "Analysis & Opinion", "club": "My Club", "live": "Live / Stands"},
+    "pages": "Pages",
+    "genre": "Genre",
+    "quote": "Quote",
+    "hoursPlayed": "Hours played",
+    "completion": "Completion",
+    "gameCompletion": {
+      "none": "Unfinished",
+      "completed": "Completed",
+      "platinum": "Platinum"
+    },
+    "lightbox": {
+      "close": "Close",
+      "of": "of",
+      "prev": "Previous",
+      "next": "Next"
+    }
+  },
+  "Footer": {
+    "tagline": "Football, books, games and travel — in words.",
+    "navHeading": "Navigate",
+    "worldsHeading": "Worlds",
+    "contactHeading": "Contact",
+    "copyright": "© {year} Rui Lopes",
+    "builtWith": "Built with Next.js & Sanity"
+  },
+  "Contact": {
+    "title": "Contact",
+    "intro": "Get in touch — socials or a direct message.",
+    "socialsLabel": "Socials",
+    "copyEmail": "Copy email",
+    "copied": "Copied!",
+    "nameLabel": "Name",
+    "namePlaceholder": "Your name",
+    "emailLabel": "Email",
+    "emailPlaceholder": "you@email.com",
+    "messageLabel": "Message",
+    "messagePlaceholder": "Your message…",
+    "send": "Send",
+    "cancel": "Cancel",
+    "sending": "Sending…",
+    "successMessage": "Message sent. Thank you!",
+    "errorMessage": "Could not send. Please try again.",
+    "close": "Close",
+    "errors": {
+      "name": {"required": "Please enter your name.", "tooLong": "Name is too long."},
+      "email": {"required": "Please enter your email.", "invalid": "Invalid email."},
+      "message": {"tooShort": "Message is too short (min. 10 characters).", "tooLong": "Message is too long."}
+    },
+    "socials": {
+      "linkedin": "LinkedIn",
+      "twitter": "X (Twitter)",
+      "github": "GitHub",
+      "instagram": "Instagram"
+    }
+  }
+}

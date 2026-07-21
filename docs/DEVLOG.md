@@ -1,0 +1,524 @@
+# DEVLOG
+
+Session diary, newest first. Each entry: date, what was done, problems hit, decisions made.
+
+---
+
+## 2026-07-11 — Fix: `/publicacoes` book grid stuck at 3 (stale sanityFetch cache)
+
+**Reported:** `/publicacoes?categoria=livros&estado=read` showed only 3 books despite ~20 being authored in Studio.
+
+**Diagnosis (not a query/data bug):** confirmed the dataset holds 20 `article`s with `category=="livros"`, `language=="pt"`, `bookMeta.status=="read"`, and `ARTICLES_LIST` has no `[0...N]` slice — the exact page query counts 20 against the CDN. The served page rendered only 3 `article-card`s. Root cause: **stale Next.js Data Cache**. `sanityFetch` (defineLive) had persisted the result from when only 3 read books existed (`.next/cache/fetch-cache`, 140 entries on disk); the `<SanityLive>` SSE stream only invalidates tags while the page is open, so the 17 books added off-page never busted the entry, and it survived server restarts on disk.
+
+**Fix:** `useCdn: false` on the `defineLive` client only — `src/sanity/live.ts` now passes `client.withConfig({useCdn: false})`. sanityFetch needs the uncached API to revalidate reliably; the CDN otherwise serves stale results the live stream fails to invalidate. Cleared `.next/cache/fetch-cache` + restarted dev. **Scope corrected after `/code-review high`:** the first cut flipped `useCdn` on the *shared* `client.ts`, but that client also backs the direct `client.fetch` reads in the 4 `generateStaticParams` slug lists (build) + `sitemap.ts` (runtime) — which don't need freshness and lose CDN caching/rate-limit headroom (review's one PLAUSIBLE finding: potential 429 → build-fail under volume). Reverted `client.ts` to `useCdn: true`; scoped the override to the live client via `withConfig`.
+
+**Verify:** direct GROQ against the dataset = 20; **drove the real Google Chrome via Playwright** (`chromium.launch({channel:'chrome'})` — no bundled Chromium in the ms-playwright cache, and the Claude-for-Chrome extension binds to claude.ai, not this CLI) → HTTP 200, 20 `article-card`s, 0 console errors, full-page screenshot confirms the grid. 229 unit + `tsc` + build green.
+
+**Note:** left an untracked `check.mjs` (Sanity debug script with a read token) in the repo root — flagged to Rui, not deleted (don't commit it; it carries `SANITY_API_READ_TOKEN`).
+
+---
+
+## 2026-06-16 — F6 analytics + image pipeline (code items)
+
+Merged F7.6b to `main` (Diogo confirmed the login-gated `/studio` click-through; `_reference/` vault churn + domain-deferral docs committed separately first). Then took the F6 code items after a scope check with Diogo: **Vercel Analytics** (over Plausible/none), **build the HEIC→WebP converter now**, **Vercel/Sanity deploy config handled by Diogo**.
+
+- **Vercel Analytics:** `@vercel/analytics` + `<Analytics/>` in the `(site)/[locale]` layout `<body>`. Cookieless, zero-config, no-op outside production-on-Vercel.
+- **HEIC→WebP converter** (`scripts/heic-to-webp.mjs`): file-or-directory input, EXIF auto-orient, `--out`/`--quality` flags, per-file try/catch (warn+skip, non-zero exit if any skipped).
+
+**Problems:**
+- **sharp can't decode HEIC.** First wrote the script as sharp-only (`.rotate().webp()`). Smoke-test against a real `sips`-made HEIC failed: `heif: Error while loading plugin: Support for this compression format has not been built in`. sharp's prebuilt libheif only decodes AVIF (av1), not HEVC-coded iPhone HEICs. Fix: added `heic-convert` (bundled libheif wasm) to decode HEIC→PNG lossless, then sharp orient+webp. Verified end-to-end (single file + a mixed good/broken batch → 1 converted, 1 skipped, exit 1).
+- **No HEIC fixtures in repo.** Generated test HEICs on the fly with macOS `sips -s format heic` from a sharp-made PNG.
+
+**Decisions:** Image-script "logic" is extension-swap + I/O glue (like the untested seed `.mjs` scripts) → no forced unit test; relied on real-HEIC smoke-tests instead. Skipped the E2E gate: the build already prerenders every SSG route (proves `<Analytics/>` doesn't crash any page) and Analytics renders nothing observable. Folded the code-review batch-resilience fix into the feat commit via soft-reset (interactive rebase is blocked in this env). One `feat` commit for both code items — they share one `package.json`/lock diff, so a per-feature split would need lock surgery.
+
+**Deploy follow-ups (Diogo, not code):** Vercel env vars (`RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `SANITY_API_READ_TOKEN`, `NEXT_PUBLIC_SITE_URL`=Vercel domain); add the Vercel domain to Sanity CORS origins; then ping me to re-run Lighthouse perf on the live Vercel preview (last open F6 checkbox).
+
+---
+
+## 2026-06-16 — F7.6b Studio authoring ergonomics
+
+**Done:** Cleared the F7.6b deferred backlog — Sanity Studio (`/studio`) editor DX. Subagent-driven (7 tasks, two-stage review each), atomic commits. **Studio-only — no GROQ/site/seed/runtime changes; stored data shapes unchanged.**
+- **`imageWithAlt` helper** (`src/sanity/schema/imageWithAlt.ts`): centralizes the alt-required image field that was copy-pasted across 6 schemas + hardens it — `r.required().custom()` now rejects whitespace-only alt (a lone space previously passed `.required()`). Two variants: `imageWithAlt` (named single field) + `imageMemberWithAlt` (array member; `name` omitted → `_type` stays bare `image`).
+- **Rich list previews** (`src/sanity/preview.ts`, pure builders, unit-tested): article subtitle `Livros · PT` (category label + i18n language) + cover media; stadium `Club · Country (year)` + photo; place `Country · status` + photo. Year read via ISO-prefix regex (timezone-safe, mirrors `groupByYear` convention).
+- **Three custom input components** (`src/sanity/components/`, thin React shells over unit-tested pure logic): `StarRatingInput` (click-stars, `options.max` 5/10, click-to-clear; wired on book/game/place/stadium ratings), `MatchScoreInput` (inline `Home n–n Away · competition` editor + live label for `stadiumVisit.matchResult`), `StatusSwatchInput` (Nocturno colour-chip radio group; book/game/place/stadium status). All a11y-labelled (`role="group"`/`aria-pressed`/`aria-label`).
+- **Two-group desk** (`src/sanity/structure.ts`): `Pages` (6 i18n singletons) / `Content` (article/stadiumVisit/visitedPlace), replacing the flat default root. All 9 document types remain reachable.
+
+**Problems / decisions:**
+- **`_type` regression caught + fixed mid-flight (Task 1):** the plan named the previously-anonymous article-body + gameMeta-screenshot array members (`bodyImage`/`screenshot`), which would have changed their serialized `_type` from `image` → breaking `PortableBody`'s `types.image` serializer and orphaning seeded data in Studio. Corrected: `imageMemberWithAlt` takes an optional `name`; those two members stay anonymous (`_type:'image'`); stadium/place photos keep their pre-existing `name:'photo'`. Plan doc updated.
+- **`@sanity/ui` direct dep (user-approved):** the custom inputs need Studio UI primitives; `@sanity/ui ^3.2.0` (already transitive under `sanity`) was promoted to a direct dep. Plus a `declare module '@sanity/types'` augmentation for the custom `options.max`/`options.statusScope`.
+- **Manual `/studio` click-through is Diogo's:** Sanity Studio is login-gated, so the interactive verification (stars/score/swatch editing, previews, blank-alt rejection) can't be automated — left to Diogo. Code-level gates stand in.
+
+**Gates:** 229 unit + build (SSG, `/studio` route compiles, site output unchanged) + `tsc` green; per-task two-stage review (spec + quality) + whole-branch `/code-review high` = **0 correctness bugs**. Review's minor flags: fixed the `imageWithAlt` `name!` footgun (split option types); backlogged the rest as intentional/low-value (status values double-declared for typegen literal inference; `isoYear`/colour-token inlining documented-intentional).
+
+**Backlog (F7.6b minor):** status `options.list` ↔ `SCOPES` drift (kept separate so `sanity-typegen` infers literal unions); `isoYear` duplicates `groupByYear`'s prefix extraction; Studio colour hex mirrors `globals.css` tokens (Studio can't read site CSS vars — a shared TS constants module would remove the drift). Spec/plan: `docs/superpowers/specs/2026-06-16-f7.6b-studio-ergonomics-design.md`, `docs/superpowers/plans/2026-06-16-f7.6b-studio-ergonomics.md`.
+
+---
+
+## 2026-06-16 — F7.7 Index + identity re-skin (Nocturno) — **F7.7 + F7 COMPLETE**
+
+**Done:** Reskinned the last F2/F4-era surfaces — index (`/`) + identity pages (`/eu`, `/cv`) — to Nocturno. Subagent-driven (5 implementation tasks + gates), atomic commits. **No schema/GROQ/seed changes.**
+- **Index hero depth:** `.grain` overlay + inset accent-glow frame on the desktop photo; 50/50 layout + inline premium links untouched.
+- **World gateway (new):** `WorldGateway` renders 4 self-tinting world cards below the hero — each sets an inline `--card-accent` from its `--accent-{world}` token (the `ArticleCard` pattern; the index has no `data-theme`, so cards self-tint), `.surface-glass` + per-world hover glow, `Dock`-label title + new i18n blurb + arrow, whole card → localized world page. `font-mono-hud` section kicker.
+- **`/eu`:** `<Spotlight>` portrait, `surface-2` hobby chips, `.glow-accent` CV CTA, HUD map kicker.
+- **`/cv`:** HUD header kicker, `.glow-accent` download, `surface-2` skill chips, accent-glow timeline dots, HUD `CategoryBlock` titles.
+- Index + identity stay on the brand accent (user-pickable); only the gateway cards carry world neon. i18n keys added pt/en.
+
+**Problems:** none structural. The seed `aboutPage` has no `portrait` and `cv` has no `pdfFile`, so the Spotlight portrait + the DownloadButton are guarded out — the planned E2E for those was swapped to always-rendered assertions (CV CTA visible; CV HUD heading) and noted. Both code paths ship correctly and activate once Rui authors a portrait/PDF in Studio.
+
+**Gates:** 193 unit + 99 E2E (fresh server, +3) + build (SSG) green; visually verified mobile/tablet/desktop (4-world gateway each in its neon, brand-accent chrome, HUD kickers, spotlight/glow). Whole-branch `/code-review` = **0 Critical/Important**.
+
+**Decisions / cleanup:** review confirmed the EN gateway hrefs localize correctly (`/${segment}` matches `routing.pathnames` keys → next-intl maps `/futebol`→`/football`), i18n keys present in both locales, no a11y name-collision with the inline premium links. Cleanup applied: WorldGateway card label/arrow use the `text-[var(--card-accent)]` utility instead of repeated inline styles (dropped a dead `text-text`).
+
+**Backlog (F7.7 minor):** extract a shared `<AccentCard>` (WorldGateway + ArticleCard duplicate the `--card-accent`/surface-glass card) and a `<Kicker>` (the `font-mono-hud` kicker is repeated in WorldGateway/AboutPage/CvPage); the `/eu` portrait column is empty until a portrait is seeded.
+
+**F7 phase-close:** ran `graphify update .`; `/graphify --update` to regenerate the wiki/report. **F7 (Nocturno maximalist redesign) is complete** — every surface (4 worlds + article/publications + index + identity) reads as one Nocturno language.
+
+---
+
+## 2026-06-16 — F7.6 Article/CMS enrichment (reader-facing Nocturno) — **F7.6 COMPLETE**
+
+**Done:** Brought the article reading experience + `/publicacoes` grid up to the world-page Nocturno standard. Subagent-driven (fresh implementer + spec/quality review per task, atomic commits), 10 implementation tasks + gates.
+- **Per-world accent on articles:** `ArticlePage` wraps in `<WorldTheme theme={category}>` (reuses the F7.3 shared component — inline parse-time script, no FOUC, clears on SPA-leave). All 4 categories are worlds → no orphan/fallback case.
+- **No schema/GROQ/seed changes** — `ARTICLE_BY_SLUG` already projected `bookMeta`/`gameMeta`/`footballMeta`/`travelMeta` whole + `"slug": slug.current`, so the rich meta had every field for free.
+- **Hero reskin:** bleed cover (`21/9`/`16/9`) + gradient + `.grain` + glass title strip + accent-world badge; `.glow-accent` block fallback for cover-less articles.
+- **Rich `ThemeMeta` card** (`.surface-glass` + accent-world border) per theme — `StarRating`/pills/quote (livros), platform chips/completion badge/hours + `GameScreenshots`→`<Lightbox>` (videojogos), club+subtype (futebol), country+status (viagens). New pure `screenshotsToCaptures` mapper (3 unit tests).
+- **Portable Text** accent-world quote/links + Fraunces headings, wrapped in shared `<Prose>`. **`ArticleCard`** glass + per-category glow. **Filter chips** glass + active accent tint.
+- Bilingual i18n keys added (`pages`/`genre`/`quote`/`hoursPlayed`/`completion`/`gameCompletion.*`/`lightbox.*`).
+
+**Problems:** macOS case-insensitive FS collision — the planned `themeMeta.ts` collided with `ThemeMeta.tsx` (`TS1149`), broke the `ThemeMeta` import; renamed the mapper to `screenshotsToCaptures.ts` (matches the exported fn). No other surprises.
+
+**Gates:** 193 unit + 96 E2E (fresh server, +4 article tests) + build (SSG) green; visually verified mobile/tablet/desktop (amber livros w/ cover, purple videojogos w/ screenshot strip + completion pills, glass cards/chips, active filter accent tint). Whole-branch `/code-review high` (3 correctness + 4 cleanup angles, 1-vote verify) = **0 Critical/Important**.
+
+**Decisions / non-issues:** the one correctness candidate — `gameMeta.screenshots` lacks the `lqip` projection so the Lightbox blur-up placeholder never fires for game screenshots — is an **accepted tradeoff** of the no-GROQ-change scope (thumbnails + full lightbox images still render via `urlFor` on the asset ref; only the blur placeholder is absent). Cleanup applied: replaced inline `var(--accent-world,…)` styles with the `text-accent-world`/`border-accent-world` utilities (on-pattern with LampHero/BookTimeline) in PortableBody + ThemeMeta.
+
+**Backlog (F7.6 minor, deferred):** `Pill` could fold into shared `CounterPills`/a `ui/Pill`; `GameScreenshots` duplicates the `CaptureLab`/`StadiumGallery`/`TravelGallery` gallery+lightbox pattern (extract a shared `ui/GalleryGrid`); `accentStyle(category)` helper for the repeated filter-chip inline style; cover-less article hero is a sparse empty `21/9` block (consider shrinking or inline title); `meta.accentVar` now a dead read in `ArticleHero`. **Studio authoring ergonomics (F7.6b)** explicitly out of scope: custom desk/previews/input components, editor-side required-alt validation.
+
+---
+
+## 2026-06-16 — F7.5 Viagens world (Nocturno travel map) — **F7.5 COMPLETE**
+
+**Done (subagent-driven, fresh implementer + spec + quality review per task, atomic commits):**
+- Rebuilt `/viagens` (`/en/travel`) from the lightest 3-section page into the 7-section blue travel world (`--accent-viagens` `#4FA8FF`). Mini-brainstorm decisions: **"Full enrich + interactive map→Spotlight + standard 7 sections"**.
+- **Schema:** `visitedPlace` enriched (all additive/optional) — `photos[]` (image hotspot + required alt/optional caption, mirrors `stadiumVisit`), `rating` (1–5), `highlight` (bool), `blurb` (text), `visitedDate` (date), `continent` (enum). `VISITED_PLACES_QUERY` projects all (photos via `{..., "lqip": asset->metadata.lqip}`), sort `sortRank → visitedDate desc → year desc`. `/eu` + `/futebol` consume the same query + cast `as Place[]` → ignore the new fields, no regression.
+- **Map signature:** `<WorldMap>` gained ONE additive optional `onSelect?(place)` prop (pin click + Enter/Space, role img→button + cursor only when present). `/eu` + `/futebol` pass nothing → identical behaviour. `MapHero` (now a client component) holds `selected` state (default = featured), derives pins via `placesToPins`, looks the rich place up by name, and swaps a `<Spotlight>` card (photo/blurb/country/year/rating); wishlist pins render text-only gracefully.
+- **Helpers (pure, unit-tested):** `aggregatePlaceStats` (locais/países/continentes/wishlist, distinct-count, `filter(Boolean)` on continents), `pickFeatured` (highlighted visited → fallback top-rated, cap 6, excludes wishlist), `collectPlacePhotos` (visited photos → shared `Capture`: name→gameTitle, country→platform; skips photoless/wishlist), `placeDate` (`visitedDate ?? ${year}-01-01`), `placesToPins`.
+- **Sections:** MapHero (interactive map ↔ Spotlight), O Diário (4 `<Odometer>` — **odometers only, no estado pills** since places aren't articles, the futebol call), Em Destaque (`<Carousel>` of featured), O Roteiro (timeline by year via generic `groupByYear`+`placeDate`, continent chip, blue `bg-accent-world` dot), Por Visitar (wishlist grid, dashed accent border), A Galeria (photos → `<Lightbox>`), Próximo Destino (pulsing CTA → `/publicacoes?categoria=viagens`). `<WorldTheme theme="viagens" />` added (was unused on the old page). Old writings row (`ArticleCardRow`/`CounterPills`) dropped — CTA covers the path.
+- **i18n** (pt/en) Viagens namespace replaced; dead `countersTitle`/`writingsTitle`/`counters`/`status`/`emptyWritings`/`cta` keys dropped. **Seed** (`seed-viagens.mjs` + `places.json`): enriched 6 places (4 visited w/ rating/blurb/visitedDate/continent + placeholder photo content-hash deduped reusing `rui-stadium.webp`; 2 wishlist; Braga+Madrid highlighted). **E2E** `tests/viagens.spec.ts` rewritten (hero spotlight, pin-click swaps spotlight, 4 ledger odometers, featured carousel, timeline+wishlist, gallery lightbox lifecycle, CTA route, EN `/en/travel`, mobile).
+- **Gates:** 189 unit + 92 E2E (fresh server, no cross-world regression) + build (SSG) green. Visually verified mobile/tablet/desktop — blue accent from first paint (no FOUC), ledger 4/3/1/2 counts up on scroll, all 7 sections render, pin-click swaps the spotlight. Final whole-branch review = merge-ready, 0 Critical/Important.
+
+**Problems / decisions:**
+- **Seed ownership collision (caught in plan self-review, fixed before execution):** `seed-identity.mjs` already seeded `visitedPlace` docs from the same `places.json` with `place-<id>` ids. The new `seed-viagens.mjs` reusing a different id scheme would have duplicated every place (12 pins). Fixed by making `seed-viagens.mjs` use the identical `place-<id>` scheme (overwrites in place) AND removing the places block from `seed-identity.mjs` — `seed-viagens.mjs` is now the sole owner of `visitedPlace` docs.
+- **Plan test data bug (caught in T1 review):** the plan's `aggregatePlaceStats` test expected `paises: 2` for input PT/ES/JP (3 distinct countries). Implementation was correct; the test expectation was wrong → corrected to `paises: 3`.
+- **Odometers read 0 in a non-scrolled fullPage screenshot** — IntersectionObserver (threshold 0.4) never fires when the page isn't scrolled; confirmed counting to 4/3/1/2 on the tablet capture where the ledger was in view. Not a bug.
+
+**F7.5 review backlog — RESOLVED (parallel-agent follow-up, same day):** 3 read-only investigators (selection robustness / helper+timeline edges / adversarial diff hunt) confirmed which backlog items were real bugs. Fixed: (1) **`groupByYear` timezone year-rollback** (the strongest finding, surfaced by the adversarial hunt) — `new Date("2025-01-01").getFullYear()` returns 2024 in negative-offset TZ; switched to reading the ISO year prefix (`d.slice(0, 4)`), timezone-independent; new unit test green under `TZ=America/Los_Angeles` (was red). Benefits viagens (synthesised `YYYY-01-01`) + the latent Jan-1 case in futebol/livros. (2) **`MapHero` `byName`→`byCoord`** — keys pin selection on `lat,lng` so duplicate place names no longer collapse. (3) **Empty `<h3>` year heading** for undated items (WCAG empty-heading) — all three timelines now omit the heading when `year === 0`, keeping the items. Investigators confirmed the rest as non-issues (pickFeatured tie-break = V8 stable sort; `aggregatePlaceStats` empty-string continent unreachable via schema dropdown; `urlFor` on the projected photo shape carries the asset ref; `placeDate` truthiness guard catches `''`; role-swap/keys/hydration/i18n/routing/seed all sound; Live stale-selection is a transient display artefact, no crash — deferred). 190 unit + 92 E2E (fresh server) + build green. Commits `6248132`/`4ac9f0d`/`eb9dc76`.
+
+## 2026-06-16 — F7.4 Livros world (Nocturno reading room) — **F7.4 COMPLETE**
+
+**Done (subagent-driven, fresh implementer + spec + quality review per task, atomic commits):**
+- Rebuilt `/livros` as the amber reading-room world. Mini-brainstorm decisions: "Full vision + new fields", all 5 new `bookMeta` fields, cover-wall Lightbox as the gallery section, 7-section lineup (lamp toggle kept — the Livros signature).
+- **Per-status colour tokens (deferred from F7.1):** `--book-read`/`--book-reading`/`--book-wishlist` (orange/green/purple per PRD), dark+light, `@theme inline` mappings, WCAG ≥4.5:1 proven by `tokens.test` (reading/wishlist reuse the proven futebol/videojogos accent hexes). ADR-010 updated (additive, no new ADR).
+- **Schema:** `bookMeta` + `pages`/`finishedDate`/`favourite`/`quote`/`genre`. GROQ: `CURRENT_READS`/`WISHLIST_SPOTLIGHT`/`READ_TIMELINE` projections extended; `READ_TIMELINE` ordered by `coalesce(finishedDate, publishedAt) desc`. No new queries — favourites/cover-wall/pages-sum derived in JS from `READ_TIMELINE` (all read books).
+- **Helpers (pure, unit-tested):** `aggregateBookStats` (read/reading/wishlist/pagesRead, NaN-guarded), `pickFavourites` (flagged → fallback top-rated, cap 6), `collectCovers` (read covers → shared `Capture`: title→gameTitle, author→platform, quote→caption). `BookCard` gained the new fields.
+- **Primitive extensions (backward-compatible):** optional `color` prop on `<Odometer>` (default world accent), optional per-item `tone` on `<CounterPills>`.
+- **Sections:** LampHero reskin (Mesa de leitura — `<Spotlight>` halo, amber accent, current-read quote, lamp toggle preserved), ReadingLedger (O diário — 4 `<Odometer>` per-status tinted + clickable status `<CounterPills>` → `/publicacoes?categoria=livros&estado=…`), FavouritesShelf (A prateleira — `<Carousel>`), BookTimeline reskin (Diário de leitura — finishedDate grouping, genre chip, `--book-read` dot), Wishlist (Por ler — purple badges), CoverWall (A estante — covers → `<Lightbox>`), NextChapterCTA (Próximo capítulo — pulsing band). `<WorldTheme theme="livros" />`.
+- **i18n** (pt/en) Livros namespace replaced; dead `mapTitle`/`countersTitle`/`cta` keys dropped. **Seed** (`seed-articles.mjs` + `livros.json`): +3 books (5 read / 2 reading / 2 wishlist, 2 favourites), all enriched; seeder now handles `finishedDaysAgo`→`finishedDate` + a placeholder cover (content-hash deduped, reuses `rui-stadium.webp`) referenced per book. **E2E** `tests/livros.spec.ts` rewritten (lamp toggle, 4 ledger odometers, status-counter route, favourites carousel keyboard, timeline+wishlist nav, cover-wall lightbox lifecycle, CTA route, EN, mobile).
+- **Gates:** 179 unit + 90 E2E (fresh server) + build (SSG) green. Visually verified mobile/tablet/desktop — amber accent from first paint (no FOUC), ledger 5/2/2/2635 with correct per-status colours (orange/green/purple/amber), all 7 sections render. Final whole-branch review = merge-ready, 0 Critical/Important.
+
+**Problems / decisions:**
+- **Stale `.next` data cache in E2E (recurring, see F7.3):** after the T12 seed, the Playwright build (`npm run build`) reused Next's `.next/cache` fetch results → SSG'd `/livros` baked pre-seed data (3 read books, no covers), so the cover-wall section gated out and its E2E failed. Fixed by `rm -rf .next` before the gate build; no code change. The 9 livros specs + full suite then passed.
+- **T3 test coverage:** the implementer's first pass replaced richer pre-existing `pickSpotlight`/`zeroFillStats` tests with the plan's thinner versions; caught in review and restored (superset), then hardened (`aggregateBookStats` NaN guard + spread, stronger favourites cap test).
+- **Quote on the reading book is intentional:** `CURRENT_READS_QUERY` projects `quote` so the LampHero shows the current read's highlighted passage; `collectCovers` only pulls read books, so it never leaks into the cover wall.
+
+**F7.4 review backlog (minor, deferred):** cover-wall Lightbox HUD renders the full `quote` (can wrap on narrow viewports — a `line-clamp`/truncation would match futebol's short photo captions); the cover-wall HUD has no `StarRating` (shared `Capture` carries no rating — minor spec deviation, accepted to avoid changing the shared primitive); seed `genre` strings are PT-only and render on the EN page too (intentional placeholder, like `author` — Rui fills real data in Studio).
+
+## 2026-06-16 — F7.3 Futebol world (Nocturno groundhopping) — **F7.3 COMPLETE**
+
+**Done (subagent-driven, fresh implementer + spec + quality review per task, atomic commits):**
+- Rebuilt `/futebol` as the green-neon groundhopping world. Mini-brainstorm decisions: "Full vision + new fields", 7-section metaphor lineup (approved), fold in the shared FOUC fix.
+- **Task 0 — shared FOUC fix:** `<WorldTheme>` → `src/components/ui/`. Server component renders an inline parse-time `<script>` setting `html[data-theme]` before first paint (SSG-safe; same pattern as the layout's accent script) + a `WorldThemeClient` ('use client') for set-on-mount/restore-on-unmount across SPA nav. Retrofitted videojogos (fixes its prod FOUC); deleted old file.
+- **Schema:** `stadiumVisit` — `photo`→`photos[]` (required alt/optional caption), string `matchResult`→object (home/away/homeScore/awayScore/competition), + `capacity`/`attendance`/`rating`(1–5)/`highlight`. `STADIUM_VISITS_QUERY` projects all.
+- **Helpers (pure, unit-tested):** `aggregateStadiumStats`, `pickPanteao`, `collectStadiumPhotos` (reuses the shared `Capture` type: stadium→gameTitle, club→platform), `formatMatch` (EN-dash score).
+- **Sections:** GroundhopHero reskin (Noite de Jogo — `<Spotlight>` featured-stadium card + WorldMap), FootballScoreboard (O Marcador — 4 `<Odometer>`, supersedes old CounterPills), Panteao (`<Carousel>`), VisitTimeline reskin (O Calendário — structured score + attendance), WishlistTargets (Por Conquistar), StadiumGallery (A Bancada — `<Lightbox>`), WhistleCTA (Apita o árbitro — pulsing CTA → `/publicacoes?categoria=futebol`). `<WorldTheme theme="futebol" />`.
+- **i18n** (pt/en) Futebol namespace replaced; dead `countersTitle`/`counters` keys dropped. **Seed** (`seed-futebol.mjs` + `stadium-visits.json`): structured scores, 3 highlighted stadiums, placeholder photos uploaded once (content-hash deduped) + referenced. **E2E** `tests/futebol.spec.ts` rewritten (hero featured, scoreboard, panteão, timeline+wishlist, gallery→lightbox, CTA, EN, mobile).
+- **Gates:** 166 unit + 87 E2E (fresh server) + build (SSG) green. Visually verified mobile/tablet/desktop — green accent from first paint (no FOUC), scoreboard counts 4/2/4/15, all 7 sections render, carousel/lightbox interactive. Final whole-branch review = merge-ready, 0 Critical/Important.
+
+**Problems / decisions:**
+- **CounterPills dropped:** the 4 scoreboard odometers (estádios/países/jogos/golos) supersede the old non-clickable pills (futebol counters don't map to `/publicacoes` filters). Diverged from the approved lineup note; surfaced + accepted.
+- **CDN cache lag in E2E:** the seed writes to Sanity, but the build's `useCdn:true` fetch raced the CDN → gallery section briefly empty (0 photos). Resolved by clean `.next` rebuild after propagation. No code change.
+- **`_reference/` commit hygiene:** an implementer's `git add -A` swept pre-existing read-only `_reference/` working-tree changes into the FOUC commit; unbundled via `reset --soft` + restored-staged. Subsequent tasks instructed to `git add` specific files only.
+- **Dead `countStats` re-export** in `futebol.ts` (orphaned once CounterPills removed) deleted in a `refactor:` commit.
+- **User UX review (pre-merge):** repeated Rui placeholder photo + mobile map-first order both confirmed intentional/known (placeholder → Rui adds real stadium photos in Studio; map-first is inherited F5 behaviour). Left as-is.
+
+## 2026-06-16 — F7.2 Videojogos world (Nocturno) — **F7.2 COMPLETE**
+
+**Done (subagent-driven, fresh implementer + spec + quality review per task, atomic commits):**
+- Rebuilt `/videojogos` as the PS5 dark/neon games world. Decision (mini-brainstorm): "Full vision + new schema" — all sections built, with new Sanity data.
+- **Schema:** `gameMeta` gained `screenshots[]` (image + required `alt` + optional `caption`, hotspot), `completion` (enum none/completed/platinum), `hallOfFame` (bool), `hoursPlayed` (number). `GAMES_QUERY` projects all four (screenshots via `{..., "lqip": asset->metadata.lqip}`).
+- **Helpers (pure, unit-tested):** `pickHallOfFame` (flagged → fallback top-rated finished, capped 6), `aggregateStats` (finished/platinums/hours/backlog), `collectCaptures` (flatten screenshots, null-guarded, alt→title fallback).
+- **Reusable primitives → `src/components/ui/`** (deferred from F7.1, built just-in-time with real consumers): `<Spotlight>` (lit halo), `<Odometer>` (count-up on IntersectionObserver, pure `odometerFrames`), `<Carousel>` (scroll-snap + centered-item spotlight focus, keyboard nav), `<Lightbox>` (dialog + HUD + full focus trap reusing the ContactModal pattern). All reduced-motion gated; all use the ref-callback pattern (repo's `set-state-in-effect` rule).
+- **Sections:** NowPlayingHero reskin (wrapped in `<Spotlight>`, world-accent border), `OdometerBand` (+ clickable `CounterPills`), `HallOfFame` (Carousel), `QuestLog` (backlog quest list), `TrophyCabinet` (completed+platinum grid, platinum badge — replaces deleted `FinishedMosaic`), `CaptureLab` (gallery → Lightbox), `PressToContinue` (arcade CTA band). `<WorldTheme>` client component sets `html[data-theme='videojogos']`.
+- **i18n** (pt/en) extended; dead keys (`countersTitle`/`mosaicTitle`/`emptyMosaic`/`cta`/`emptyLab`) removed. **Seed** (`seed-articles.mjs` + `seed-data/videojogos.json`): 4th finished game (Hades II), completion/hallOfFame/hoursPlayed, + a placeholder screenshot uploaded once to Sanity assets (content-hash deduped) and referenced. **E2E** `tests/videojogos.spec.ts` rewritten (9 tests: sections, counters, carousel keyboard, lightbox open/nav/Escape, press-start route, EN, mobile).
+- **Gates:** 156 unit + 84 E2E (fresh server) + build (SSG) green. Visually verified at mobile/tablet/desktop (purple neon accent, odometer 2→4 col, carousel focus mechanic, captures, PRESS START). Final whole-branch review = ready to merge, 0 correctness bugs.
+
+**Problems / decisions:**
+- **E2E stale-server trap:** Playwright `reuseExistingServer` reused a pre-seed `next start` even after `pkill` — `pkill` patterns miss the **port-bound** process. Fix: kill by port (`lsof -ti:3100 | xargs kill -9`) + clean `.next` rebuild. Reinforces the e2e-fresh-server protocol.
+- **Odometer hydration:** lazy `useState(matchMedia)` caused a reduced-motion hydration mismatch (server 0 / client value). Fixed: init `0` always, jump to value post-mount in the ref callback.
+- **Deferred (F7 backlog):** first-paint accent FOUC — `WorldTheme` sets `data-theme` in a client effect, so SSG HTML paints the orange default then flips to purple. Best fixed once for all worlds via a server-rendered `data-theme` (world-shell layout / pre-hydration script) in a later F7 task. CSS comment in `globals.css` already anticipates a layout-level mechanism.
+- Spec/plan: `docs/superpowers/specs/2026-06-15-f7.2-videojogos-design.md`, `docs/superpowers/plans/2026-06-16-f7.2-videojogos.md`.
+
+---
+
+## 2026-06-15 — F7.1 cross-cutting (Task 7: Sanity LQIP blur placeholders) — **F7.1 COMPLETE**
+
+**Done:**
+- Added `asset->metadata.lqip` to all 8 cover-image GROQ projections in `src/sanity/queries.ts` (ARTICLE_BY_SLUG, ARTICLES_LIST, CURRENT_READS_QUERY, WISHLIST_SPOTLIGHT_QUERY, READ_TIMELINE_QUERY, FOOTBALL_ARTICLES_QUERY, GAMES_QUERY, TRAVEL_ARTICLES_QUERY). Each bare `coverImage,` became `coverImage{..., "lqip": asset->metadata.lqip}` — the spread preserves all existing fields.
+- Wired `placeholder={lqip ? 'blur' : 'empty'}` + `blurDataURL={lqip ?? undefined}` to all 6 `next/image` consumers: ArticleCard, ArticleHero, BookTimeline, LampHero, NowPlayingHero, ArticleCardRow.
+- Type handling: `ArticleCard` and `ArticleHero` had `{alt?: string}` cover types — extended to `{alt?: string; lqip?: string}`. The other 4 files use `any` (project convention) — no change needed.
+- The null-guard (`lqip ? 'blur' : 'empty'`) makes it safe when assets have no LQIP metadata (e.g. seeded covers without metadata generated).
+- Build: 0 TS errors, 53/53 pages generated. Unit: 139/139. E2E: 82/82 (fresh server). Commit: `1d76fee`.
+
+**Problems / decisions:**
+- No new dependency (Sanity provides the LQIP base64 string per asset natively via `asset->metadata.lqip`).
+- F7.1 is now complete. Next: merge `feat/f7.1-cross-cutting` to `main`, then start F7.2 Videojogos.
+
+---
+
+## 2026-06-15 — F7.0 Nocturno design system
+
+**Done:**
+- Gap analysis identified F5 thematic pages as an intentionally-minimal template missing the PRD's immersive vision (5 distinct domains each need their own visual language, not palette variations). Owner decision: full-site maximalist redesign, "Nocturno" language (dark-first, orange brand + per-world neon, Fraunces+Inter+Space Grotesk). F7.0 ships the **token-only global reskin** — zero component churn; worlds rebuilt in F7.1+.
+- **globals.css rewritten:** token names preserved (backward-compatible), values swapped (dark-first tokens), new tokens surface-2/text-faint/ok/accent-lt/accent-world/games-2, glass/glow/neon/grain utilities added.
+- **Space Grotesk HUD font** added (for UI labels/caps).
+- **ADRs 009 + 010:** retire the Terrosa lock (ADR 005), introduce Nocturno language spec.
+- **tokens.test** rewritten green (covers new token values, light/dark contrast).
+- **AGENTS.md + memory updated** (session protocol, no impact to dev flow).
+- 136 unit tests + build green.
+
+**Next:** F7.1 — shared primitives (Carousel/Spotlight/Lightbox/Footer/themed BackToTop/dock centered-top), clickable category tags, per-status colours, image pipeline. Then F7.2 Videojogos (neon arcade).
+
+---
+
+## 2026-06-14 — F5 `/viagens` travel page (F5 fourth task) — **F5 COMPLETE**
+
+**Done:**
+- Mini-brainstorm with visual companion (data-model question in terminal, then a hero-layout mockup) → spec → plan → subagent-driven execution. Merged-clean on `feat/f5-viagens`.
+- **Decision — map = ALL visited places, separate from articles:** Diogo was explicit that the travel map should show every place Rui has visited, NOT be tied to the articles ("são coisas diferentes"). So the map reuses the existing `visitedPlace` data + `<WorldMap>` + `VISITED_PLACES_QUERY` (all from `/eu`). Rejected extending `travelMeta` with coords / a new `trip` doc type. Travel articles (`travelMeta`) are a separate editorial layer below. Hero = full-width map (it shows everything → breathes at full width, vs `/futebol`'s 50/50 split).
+- **Lightest thematic page:** NO new content type (where `/futebol` added `stadiumVisit`, here `visitedPlace` already exists). Only new schema = `viagensPage` singleton. Counters JS-derived from places.
+- 112 unit + 7 viagens E2E + build (SSG) green. `/code-review` = 0 correctness bugs.
+
+**Problems / decisions:**
+- Map intentionally overlaps `/eu`'s (same `visitedPlace` data) — accepted: `/eu` is identity context, `/viagens` is the travel home where the map is the hero + the travel writing.
+- Trimmed unused `excerpt` from `TRAVEL_ARTICLES_QUERY` (the cards show country+status, not excerpt) — same over-fetch cleanup as `/futebol`.
+- Surfaced (not fixed): `prose-sm` is an inert Tailwind class in every thematic-page hero (should be `prose prose-sm`) — narrative renders unstyled site-wide; logged for F6 polish.
+
+**F5 retrospective (4 pages):** `/livros` (lamp + status timeline), `/futebol` (groundhopping map + `stadiumVisit`), `/videojogos` (B-Terrosa now-playing + cover mosaic), `/viagens` (all-places map). Pattern held: theme `*Page` singleton + GROQ + RSC landing + JS-derived counters, reusing `<WorldMap>` where a map fit. N=4 makes several shared shapes real (counter component, map-hero/writings shell, `countStats`, seed boilerplate, `<StarRating>`) — all logged as F6 deferred cleanups in STATUS. End-of-phase `graphify update` run per AGENTS.md.
+
+**Next:** merge `feat/f5-viagens` → main, then **F6 — polish + production** (SEO, a11y audit, image pipeline, Lighthouse ≥ 95, analytics, domain + prod env).
+
+---
+
+## 2026-06-14 — F5 `/videojogos` games page (F5 third task)
+
+**Done:**
+- Mini-brainstorm with visual companion (3 concept mockups, then a neon-vs-Terrosa comparison) → spec → plan → subagent-driven execution. Merged-clean on `feat/f5-videojogos`.
+- **Decision — "B-Terrosa":** Diogo loved concept B (arcade / now-playing + cover-art mosaic) but flagged that neon/CRT would clash with the locked design system. Kept B's **structure** (spotlight + mosaic), dropped the neon — rendered in Terrosa palette + Fraunces + accent glow (reusing the `/livros` lit-lamp treatment). The "visual games" feel comes from box-art, not colour. Rejected C (platform shelves — `platforms` is an array, a game would appear on multiple shelves).
+- **No new content type:** the existing `gameMeta` (`status` playing/finished/backlog, `rating` 0–10, `platforms[]`) drives everything. **Single `GAMES_QUERY`** fetched once; counters/spotlight/mosaic derived in JS (`splitByStatus`/`countStats`/`pickSpotlight`) — cleaner than `/livros`' 4 queries, and counters here DO map to real `/publicacoes?estado=` filters (unlike `/futebol`'s stadium counters). Only new schema = `videojogosPage` singleton.
+- 109 unit + 7 videojogos E2E + build (SSG) green.
+
+**Problems / decisions:**
+- **`/code-review` caught a real bug E2E missed:** the rating guard `rating !== undefined` lets GROQ `null` through (Sanity returns missing optional fields as JSON `null`, not omitted), so an unrated game would render the literal "★ null/10". All 3 seeded games have ratings → E2E was blind to it. Fixed in both `NowPlayingHero` and `FinishedMosaic` with `typeof rating === 'number'` (admits a valid 0, rejects null/undefined) — matching the null-safe truthiness guards already shipped in `/livros`.
+- Rating scale differs from books (0–10 vs 0–5) → rendered as numeric `★ N/10`, not a 5-star glyph row.
+
+**Deferred (quality, recorded in STATUS):** N=3 now makes shared shapes real — a generic status-counter component (`BookCounters`/`GameCounters` duplicate the tone palette + structure), a shared `pickSpotlight`, shared seed boilerplate. Not done here to keep the task focused.
+
+**Next:** merge `feat/f5-videojogos` → main, then the last F5 page `/viagens` (interactive map, `travelMeta`; mini-brainstorm first).
+
+---
+
+## 2026-06-14 — F5 `/futebol` groundhopping page (F5 second task)
+
+**Done:**
+- Mini-brainstorm with visual companion (3 spine mockups + 2 hero mockups) → spec → plan → subagent-driven execution (implementer per task group + spec/quality review). Merged-clean on `feat/f5-futebol`.
+- **Decision — spine C (hybrid):** groundhopping map **and** an editorial layer, hero split 50/50 (narrative | map). Rejected B (editorial-only, no map → loses identity) and pure-A (map-only, articles hidden).
+- **Data model:** new `stadiumVisit` locale-neutral doc type (mirrors `visitedPlace`) drives map + counters + timeline; `futebolPage` per-locale singleton (mirrors `livrosPage`) for narrative/tagline. Football articles use the existing `footballMeta` unchanged.
+- **Reuse over abstraction:** `<WorldMap>` reused as-is — `visitsToPlaces` sets `name = "Stadium · Club"` so the existing hover label carries the club with **zero change to the shared component** (`/eu` unaffected). Counters derived in JS (`countStats`) — no stats query, deliberately avoiding the `BOOK_STATS_QUERY`/`zeroFillStats` shape that `/livros` marked for cleanup.
+- **`groupByYear` generalized:** new generic `src/lib/groupByYear.ts` (`<T>(items, getDate)` → `{year, items}`) for the visit timeline. The `/livros` copy stays as-is (stable + tested); folding it into the generic remains a deferred cleanup.
+- 102 unit + 6 futebol E2E + build (SSG) green.
+
+**Problems / decisions:**
+- `/code-review high` (7-finder fan-out) found **0 correctness bugs**. Two finders mid-chased non-bugs (resolved: `city` IS in `STADIUM_VISITS_QUERY`; counter `0` renders fine; `new Date(date-only).getFullYear()` is a latent TZ off-by-one but SSG builds on UTC and seed dates avoid Jan-1 boundaries — shared with the `/livros` pattern, not a regression).
+- Applied the one actionable cleanup: trimmed unused `publishedAt`/`subtype`/`club` from `FOOTBALL_ARTICLES_QUERY` (over-fetch; `WritingCard` never read them).
+- Seed runs against the production dataset: 7 `stadiumVisit` (4 visited across PT+ES → 2 countries, 3 wishlist) + 2 `futebolPage`. SSG bakes counts at build (same staleness caveat as `/livros`/`/eu`).
+
+**Deferred (quality, recorded in STATUS):** fold `/livros` `groupByYear` into the generic; extract a shared counter-tone palette (`BookCounters`/`StadiumCounters` duplicate the hex triplet); share seed boilerplate across `seed-livros`/`seed-futebol`; optional `Place.subtitle` if the map ever renders club separately.
+
+**Next:** merge `feat/f5-futebol` → main, then F5 `/videojogos` (mini-brainstorm first).
+
+---
+
+## 2026-06-14 — F4 identity pages (/eu, /cv) — F4 complete
+
+**Done:**
+- Brainstorm (visual companion) → spec → plan → subagent-driven execution (fresh implementer + spec + code-quality reviewer per task). 6 tasks; merged-clean on `feat/f4-identity`.
+- **Schemas:** `cv` + `aboutPage` per-locale singletons (i18n plugin), `visitedPlace` locale-neutral. `cv` has NO contact fields (privacy by construction). `seed-identity.mjs` seeds bilingual placeholder data (2 cv + 2 about + 6 places).
+- **`/cv`:** hybrid layout — timeline (Experience/Education, open-ended dates → "Present") + collapsible `<details>` blocks (Skills/Languages/Certificates/Awards/Volunteering). PDF CTA → `cv.pdfFile` asset (`text-on-accent` token + standard focus ring). Privacy E2E scans the page for email/phone.
+- **`/eu`:** inverted 50/50 (portrait left / narrative right; stacks mobile), Portable Text bio + hobby chips + CV CTA. `<WorldMap>` = d3-geo + topojson + world-atlas; pure `projection.ts` shared by paths + pins; visited (solid) / wishlist (dashed) pins, hover labels, per-pin `<title>` for SR. Reusable for `/futebol` (F5).
+- 83 unit + 42 E2E + build green. ADR 007.
+
+**Problems / decisions:**
+- **`react-simple-maps` rejected** after verifying compat: v3 last published 2023-07, peer-caps at React 18; project is React 19. Used the maintained `d3-geo`/`topojson-client` primitives directly — better long-term + reusable.
+- **Real GROQ bug caught by subagent-driven review at the first consumer:** the Task-3 "robust ordering" fix `order(status == "visited" desc, …)` is INVALID GROQ ("unexpected postfix operator desc") — only surfaced when `/eu` first ran the query (build failed). Fixed with a `select()` sort-rank in an outer projection (clean `Place` result shape).
+- **Plan code bugs the reviewers fixed:** macOS case-collision `Timeline.tsx`/`timeline.ts` → renamed `CvTimeline.tsx`; dead `md:open` Tailwind class removed (mobile-accordion downgraded to collapsible-everywhere, YAGNI); `<img>` → `next/image` per the locked codebase convention; design-system token + a11y heading-outline fixes on the CV button/blocks.
+- Messages live at `src/i18n/messages/` (not a top-level `messages/`).
+- Seed has no portrait/PDF yet → `/eu` left column + `/cv` download render empty/absent by design; Rui uploads real CV/bio/portrait/PDF + places in Studio.
+
+**Next:** merge `feat/f4-identity` → main, then F5 (thematic pages; install `ui-ux-pro-max` reference at phase start).
+
+---
+
+## 2026-06-14 — F3c SSG article pages (F3 complete)
+
+**Done:**
+- **SSG package** (best practice for a content site, composed with the Live API): article pages are statically pre-rendered while `sanityFetch`/`<SanityLive>` keep them live; new articles render on demand. Closes F3.
+- **Accent revert (unblocks SSG):** last session accent persistence had moved to a server cookie read in the layout (`cookies()`), which forced every page dynamic — defeating SSG. Reverted to localStorage + an inline pre-hydration `<head>` script (no flash). The layout now has no dynamic functions → the index is `●` SSG again.
+- **Token-gated `generateStaticParams` + `dynamicParams = true`** on all 4 article routes: `if (!process.env.SANITY_API_READ_TOKEN) return []` (CI builds dynamic, green) else `client.fetch(ARTICLE_SLUGS, …)` (tokenless public read) pre-renders the published slugs. Verified both parities (no token → `●` shell + on-demand; token → 24 paths pre-rendered).
+- Article-page Playwright E2E (PT/EN/404/mobile). Full gate green (73 unit + 34 E2E + build).
+
+**Problems / decisions:**
+- Why the token gate: with the token, `generateStaticParams` returns slugs → Next pre-renders pages whose runtime `sanityFetch` needs the token (present in that build env). Without it, returning `[]` avoids pre-rendering pages that would fail the tokenless CI build. Clean CI/Vercel parity.
+- The benign next-themes inline-script React-19 dev warning stays suppressed in `ThemeProvider`; the accent script is the same harmless pattern.
+- Webhooks stay out of scope — the Live API covers revalidation.
+
+**Next:** F4 — identity pages (`/eu` world map, `/cv` timeline + PDF), PT + EN.
+
+---
+
+## 2026-06-14 — F3b publications grid
+
+**Done:**
+- Brainstorm + spec + 9-task plan, subagent-driven. `/publicacoes` grid with **server-side** filtering: `searchParams` → pure `parseFilters` (unit-tested) → `ARTICLES_LIST` GROQ (bound params: locale + optional category + optional per-theme status). `ThemeFilterBar` (Geral + 4) and `SubFilterChips` are next-intl `Link`s that set `?categoria=&estado=`; the grid streams in `<Suspense>` keyed per filter. `ArticleCard` (cover, theme badge, title, excerpt clamp, localized date, book star rating). Sub-filter values reuse the F3a `status`/`subtype` enums + `Article.*` i18n labels.
+- Decided server-side over client/hybrid: SEO (each filter = a crawlable URL), scale (GROQ filters/slices server-side, no full-corpus download), single source of truth (URL→params→query), native Live-API/RSC fit. Per-click nav cost mitigated by link prefetch + Suspense skeleton.
+
+**Problems / decisions:**
+- Review caught a `RangeError` risk in the book star rating (out-of-range `rating` → negative `repeat`); clamped to 0–5. Strengthened the sub-filter E2E with `toHaveCount`. Empty-state E2E skipped — not triggerable with the current seed (every valid category+status combo has ≥1 doc); the branch is trivial.
+- No pagination/text-search yet (YAGNI; query is ordered + ready for a future `slice`).
+
+**Next:** F3c — article/grid E2E is largely here; remaining F3c is SSG of article slugs (now that seed content exists) + the article-page E2E. Then F3 done.
+
+---
+
+## 2026-06-13 — F3a content model + article template
+
+**Done:**
+- Brainstorm + spec + 12-task plan. F3 decomposed into F3a (content model + article template), F3b (publications grid), F3c (seed + article/grid E2E). Subagent-driven.
+- Hybrid model: one `article` document type (shared fields + Portable Text body) + 4 per-theme metadata **object** schemas (footballMeta/bookMeta/gameMeta/travelMeta), conditional by `category`. Doc-level i18n via `@sanity/document-internationalization` (pt/en). Live Content API (`client.ts` + `live.ts` `defineLive`, `<SanityLive/>` in layout). Localized dynamic pathnames `/{tema}/[slug]`↔`/{theme}/[slug]` (4 thin route files → shared `ArticlePage`). Template: hero (cover via `@sanity/image-url`, Fraunces title, theme-accent badge — local tint only, no global `data-accent`), centered Portable Text body, per-theme `ThemeMeta` block, localized back link. `category.ts` pure + unit-tested.
+
+**Problems / decisions:**
+- ADR 002 chose the Live Content API; the current `defineLive` requires a read token → new env var `SANITY_API_READ_TOKEN` (server-only, Viewer). Build stays tokenless (dynamic routes, no build-time fetch); runtime needs it.
+- `@sanity/image-url` v2 exports `SanityImageSource` from the root (not `/lib/types/types`).
+- **SSG deferred to F3c:** the spec called for `generateStaticParams` over published articles, but that needs a build-time fetch (token + seeded content) which only exists at F3c. Articles render dynamically for now; SSG lands with the seed. Documented here rather than silently dropped.
+- Adding dynamic localized pathnames tightened next-intl's `router.replace` typing → a safe cast in `LanguageToggle`.
+- Review fixes: removed an `as never` that broke the EN back-link URL; guarded `ThemeMeta` against an empty box; deduped a double `sanityFetch` via `cache()`; dropped a dead helper.
+- **Regression caught:** the F2 one-screen index had silently broken the dock/settings scroll + smoke E2E (the prior gate passed against a stale reused Playwright server). Fixed the tests (body spacer for scroll room; assert current hero content) and added an AGENTS rule to run the E2E gate against a fresh server.
+
+**Verification (Task 11) + debug session:** seeded 12 bilingual articles (24 docs, 3/category, all status/subtype values) via a write-token mutation script (`scripts/seed-articles.mjs` + `scripts/seed-data/*.json`, content generated by parallel agents) — brings F3c's seed forward. Verified the article page in a real browser (Chrome MCP): hero, theme badge, localized date, per-theme metadata, Portable Text all render. Fixes found while verifying:
+- **Locale detection broke article deep links:** with detection on, an EN-cookie browser hitting a PT article URL was redirected to the EN path with the PT slug → 404. Set `localeDetection: false` (URLs explicit; locale via the Settings toggle).
+- **Accent persistence → cookie:** moved off the inline pre-hydration script to a cookie the server reads (`data-accent` set in the layout) — no flash, no inline script. Cost: `/[locale]` is now dynamically rendered (acceptable — content is already dynamic via Live API; revisit for SSG/ISR in F6).
+- **Benign next-themes warning:** React 19 dev flags next-themes' inline theme `<script>` ("Encountered a script tag…"); next-themes 0.4.6 is unmaintained with no fix (next-themes#387). Suppressed that one dev-only message in the `ThemeProvider` wrapper. Prod unaffected.
+- **`suppressHydrationWarning` on `<body>`** for browser-extension mutations (ColorZilla `cz-shortcut-listen`).
+- `@sanity/image-url` v2: named `createImageUrlBuilder` (default export deprecated).
+
+**Next:** merge F3a → F3b (publications grid). F3c now only needs the article/grid E2E + SSG (seed content already in the dataset).
+
+---
+
+## 2026-06-13 — F2 Index page (F2 complete)
+
+**Done:**
+- Brainstorm + spec (`docs/superpowers/specs/2026-06-13-index-page-design.md`) + 10-task plan. Migrated the demo hero to React: `Hero` (server, 50/50 split + `t.rich` headline/narrative), `HeroPhoto` (`next/image`), `ScrollAffordance` (client), pure `scroll-affordance.ts` (unit-tested). Replaced the TEMP placeholder; rewrote the `HomePage` i18n (dropped title/intro/tokensLink). Subagent-driven (now the default).
+- Decisions honored: Fraunces (not the demo's Libre Caslon); 5 premium links routed through next-intl to the thematic pages; scope = hero + mobile photo section only (publications feed is F3).
+
+**Problems / decisions:**
+- Real photo existed (`_reference/imagens/IMG_4068.HEIC`) but HEIC is unrenderable + EXIF-rotated. Converted one-off with `magick -auto-orient -resize 1600 -quality 82` → `public/rui-stadium.webp` (1200×1600, 216 KB). Full HEIC→WebP pipeline stays F6.
+- `t.rich` tag callbacks are `(chunks) => ReactNode`, not components with a `children` prop — an implementer passed a `({children}) => …` component and tripped TS2322; fixed to the inline-chunks form.
+- Scroll affordance gated on actual scrollability (`docH - viewportH <= 32 → none`), so the desktop one-screen hero shows no misleading down-arrow; it lights up when F3 adds content below. Listeners via a React 19 ref-callback returning cleanup (avoids `useEffect` per the lint rule).
+- Review nits fixed: decorative down-arrow → `aria-hidden`; added an EN-locale E2E (`/en` → `books` → `/en/books`) so localized-pathname routing is actually exercised.
+
+**Next:** F3 — CMS + publications. Set `RESEND_API_KEY` + `CONTACT_TO_EMAIL` in Vercel before relying on the contact form in previews/prod.
+
+---
+
+## 2026-06-13 — F2 Contact modal + ADR 006
+
+**Done:**
+- Brainstorm + spec (`docs/superpowers/specs/2026-06-13-contact-modal-design.md`) and 9-task plan (`docs/superpowers/plans/2026-06-13-f2-contact.md`). ADR 006 picks **Resend via a server Route Handler** (`POST /api/contact`) over Formspree/mailto. Centered modal (ADR 005 #5), third+ reuse of the Dock `openPanel` pattern.
+- Subagent-driven execution: `resend` dep + `.env.example`, pure `validate.ts` (unit-tested, shared client/server), Route Handler (honeypot + validation + Resend + graceful 500 on missing key), `Contact` i18n, `SocialLinks` (copy-to-clipboard), `ContactForm` (state machine + honeypot), `ContactModal` (backdrop, focus trap, dismissal), Dock wiring, Playwright E2E.
+- Workflow change committed this session: subagent-driven is now the AGENTS.md default (no more execution-mode prompt); `ui-ux-pro-max` skill scoped to F5 reference only (must respect locked tokens/ADRs).
+
+**Problems / decisions:**
+- lucide-react 1.x dropped brand icons (Linkedin/Twitter/Github/Instagram absent) → rebuilt via `createLucideIcon` with the genuine legacy lucide stroke paths + the simple-icons X glyph (rendered filled, since it's a fill path).
+- Code review flagged: focus escaped the modal during the 2s success window → success message now focusable + focused on transition; honeypot gained `name="company"`; success auto-close timer cleared on unmount; invalid-form E2E strengthened to assert a visible error. The "4 vs 5 social links" finding was a spec-wording artifact — the 5th contact point is the email row (4 networks + email), clarified in the spec.
+- `react-hooks/set-state-in-effect`: the new effects only call `.focus()` / `clearTimeout` (no setState), so they comply.
+- Social hrefs ship as placeholders (Rui swaps later); `RESEND_API_KEY` + `CONTACT_TO_EMAIL` must be set in Vercel — without them the form shows an error state, not a crash.
+
+**Next:** Index page migrated from the demo (replaces the TEMP `min-h-screen` placeholder) — last F2 task.
+
+---
+
+## 2026-06-13 — F2 Settings popover
+
+**Done:**
+- Brainstorm + spec (`docs/superpowers/specs/2026-06-13-settings-popover-design.md`) and 10-task plan (`docs/superpowers/plans/2026-06-13-f2-settings.md`). Architecture A: panel state lifted to `Dock` (owns `openPanel` + the trigger element), a single adaptive `SettingsPopover` rendered once so it serves all four dock variants. The same pattern will host the Contact modal.
+- Subagent-driven execution: `accent.ts` (pure logic, unit-tested) + pre-hydration script, `onAction` threaded with the trigger element, `SettingsPopover` shell (anchor-rect positioning, dismissal, focus trap, motion), `ThemeToggle`/`AccentPicker`/`LanguageToggle`, `Settings` i18n namespace, Playwright E2E. Accent reuses the existing thematic tokens; initial accent is `default` (Terrosa).
+
+**Problems / decisions:**
+- Code review found three must-fix: the pre-hydration script duplicated the accent id list + storage key (drift risk) → now imported from `accent.ts` and `JSON.stringify`-interpolated; `aria-modal="false"` contradicted the focus trap → `"true"`; the "above" placement could render offscreen on a short viewport → `top` clamped to `>= GAP`. Also moved initial focus to the first control (Shift+Tab was escaping the container-focused trap).
+- `react-hooks/set-state-in-effect` (same rule as the Dock) blocked the planned `useEffect(setMounted)` gate → used lazy `useState` initializers. Safe here because the controls only render after the gear is clicked (client-only, never SSR'd), so no hydration mismatch.
+- Mobile-hero (top of page, 375px) shows all items directly with no FAB, so the mobile E2E clicks the gear directly rather than expanding a FAB (corrected from the plan's draft test). Added E2E for the riskier untested paths: click-outside dismissal and desktop-bar below-placement geometry.
+
+**Next:** Contact modal (+ email provider ADR) — wire the Dock's contact stub into the same `openPanel` pattern. Then migrate the Index from the demo (replaces the TEMP `min-h-screen` placeholder).
+
+---
+
+## 2026-06-13 — F2 Navigation Dock
+
+**Done:**
+- Brainstorm + spec for the Dock (`docs/superpowers/specs/2026-06-13-dock-design.md`): four-state machine, decoupled hero detection, file decomposition. Decisions: lucide-react icons, branch scoped to the Dock only (Settings/Contact stubbed), mobile FAB as a vertical list.
+- Subagent-driven execution of the 11-task plan (`docs/superpowers/plans/2026-06-13-f2-dock.md`), each task spec- + quality-reviewed: `dock-items`/`dock-state` (pure, unit-tested), `useDockState` hook, `MagnifyItem` (motion), `DockBar`, `MobileDock`, `Dock` orchestrator, i18n, layout mount + hero sentinel, Playwright E2E (3 breakpoints).
+
+**Problems / decisions:**
+- Plan originally specced flat `pathnames` strings; code review caught this violates ADR 003 (localized pathnames). Owner confirmed EN thematic slugs: football/travel/books/games. Fixed to per-locale objects.
+- IntersectionObserver does not fire during programmatic scroll in headless Chromium → replaced with a scroll+resize `getBoundingClientRect` geometry check (more reliable everywhere, also removed a redundant dual-render).
+- New `react-hooks/set-state-in-effect` lint rule (only surfaces in the full gate, not per-task typecheck) flagged synchronous setState in effects → moved `reduced` to a lazy `useState` initializer, folded the sentinel lookup into the scroll handler, dropped a redundant `hidden`-reset effect, and removed the unused `_prevHidden` param from `nextHidden`.
+- Added `focus-visible` rings per spec a11y. Deferred to F6 a11y audit: focus-triggered tooltips (currently native `title`, hover-only).
+- TEMP `min-h-screen` placeholder section on the index gives the page scroll height for E2E; replaced by the real index in the next F2 task. `#hero-sentinel` stays.
+
+**Next:** Settings popover (gate `useTheme()` on mounted; accent picker needs a pre-hydration `data-accent` script).
+
+---
+
+## 2026-06-13 — F1 Technical foundation
+
+**Done:**
+- Brainstorm of design tokens (visual companion): Fraunces+Inter typography, "Terrosa" accent palette, warm dark mode, single-variable accent system (`data-theme` for thematic pages, `data-accent` for the user picker, picker wins). Spec: `docs/superpowers/specs/2026-06-12-design-tokens-design.md`.
+- Subagent-driven execution of the F1 plan (10 tasks, each with spec + quality review): Next 16 scaffold, next-intl, fonts, WCAG contrast utility + tokens in `globals.css`, next-themes dark mode, embedded Sanity Studio, Playwright smoke, GitHub Actions CI.
+- Sanity project created (`ybcb9481` / `production`); Vercel project linked to GitHub with env vars + per-branch previews.
+
+**Problems / decisions:**
+- 4 approved accent hexes failed WCAG; tone-adjusted (same hue) and re-approved: livros light `#A07212`→`#8A630F`, futebol light `#3A7D44`→`#35743F`, default dark `#B55A46`→`#CB6E57`, livros dark `#C29335`→`#BB8C2E`. Dark accents clear only 3:1 vs white → white text on dark accent fills must be large/bold (noted in spec for F2).
+- Next 16 + styled-components breaks the documented direct `NextStudio` import in the RSC worker (`createContext is not a function`); resolved with a `'use client'` boundary (`StudioLoader`).
+- `npm ci` desynced between npm 10/11 over `@swc/helpers`; pinned via `overrides` (see CHANGELOG).
+- Locale detection kept on (default): an EN-preferring visitor at `/` is served EN. Decided to keep industry-standard detection rather than force `/` to PT.
+- First Vercel production deploy failed as expected — `main` is still at F0 (no app). Goes green on merge of PR #1.
+
+**Next:** merge PR #1 → main, then F2.
+
+---
+
+## 2026-06-12 — Project inception + F0
+
+**Done:**
+- Analyzed all source material (`_reference/PRD`, `CMS`, `demos`, `imagens`) with parallel agents.
+- Verified stack against June 2026 ecosystem (web research): Next 16.2, Tailwind 4.2, Sanity v5, Motion 12, next-intl, Vitest 4 + Playwright, Vercel Hobby. Astro evaluated and rejected.
+- Owner decisions: phased roadmap; docs-as-code + graphify continuity; full PT+EN from day one.
+- Design doc written, approved, committed. F0 executed: repo reorg, ADRs 001-005, canonical docs, CLAUDE.md, graphify integration.
+
+**Problems:**
+- Source HEIC photos store portrait shots as landscape with EXIF rotation — any image pipeline must auto-orient (noted in PRD §7).
+
+**Decisions:** see ADRs 001-005.
+
+---
+
+## 2026-06-14 — F5 `/livros` thematic page
+
+**Done:**
+- Brainstorm (visual companion) → spec → plan → subagent-driven execution. Layout "Spotlight" (hero split 50/50) chosen over "Secretária"/"Timeline"; lamp behavior C (illuminate card + hero-scoped warm glow); timeline layout A (single column + year markers).
+- New `livrosPage` per-locale singleton (i18n plugin) for hero copy; 4 new per-status GROQ queries over existing `article`+`bookMeta`. Pure helpers `groupByYear`/`pickSpotlight`/`zeroFillStats`/lamp persistence unit-tested. Components: `LampHero` (client: toggle, localStorage, glow, carousel), `BookCounters`, `BookTimeline`, `LivrosPage` (RSC). `Livros` i18n namespace (pt/en). Seed extended (6 books, 2024–2026) + `seed-livros.mjs`; `seed-articles.mjs` skips singleton seed files.
+- Resolves ADR 005 #3 (three identical hero buttons → distinct affordances: lamp toggle, counters→grid, timeline links, CTA).
+- 94 unit + 48 E2E + build green. Visually verified at mobile/tablet/desktop, lamp on/off, carousel, multi-year timeline.
+
+**Problems:**
+- Code-quality review flagged a star-rating overflow (`'☆'.repeat(5 - Math.round(rating))` throws if rating > 5; Sanity validation is advisory only). Fixed by clamping to 5 in `LampHero` + `BookTimeline`. (Two other "critical" findings — `intro.required()` and a comment nit — were false positives: `aboutPage.narrative` is intentionally optional and `intro` has an i18n fallback.)
+- During visual verification the SSG-built page showed stale counts (1/1/1) while the dataset had 3/2/1. Root cause: SSG bakes build-time data and the Sanity CDN edge can be stale at the build instant (`useCdn:true`); confirmed correct in dev mode (fresh per-request fetch). Same pattern across `/eu`,`/cv`,`/publicacoes` — logged as an F6 backlog item (SSG-vs-fresh tradeoff for count-bearing pages), not a regression.
+
+**Decisions:** lamp glow scoped to the hero (not the page) to avoid colliding with the global dark-mode; `LampHero` owns the whole hero (narrative passed as `children`) so the glow can wrap both columns.
+
+---
+
+## 2026-06-14 — F6 deferred cleanups (T1+T2+ArticleCardRow)
+
+**Done:**
+- Cleared most of the F5 shared-shape debt, subagent-driven (fresh subagent per task + two-stage spec/quality review), atomic commits, unit-green each step. New shared-UI home `src/components/ui/`.
+- T1: installed `@tailwindcss/typography` (devDep) + `@plugin` in `globals.css`; `prose-sm` was fully inert (no plugin, no prose defs) so hero/about narratives rendered unstyled. Now styled via a new `<Prose>` wrapper, token-aware (`prose-p:text-text-muted`/`prose-headings:text-text`/`prose-a:text-accent`, `dark:prose-invert` — the `@custom-variant dark` was already wired).
+- T2: folded `/livros` `groupByYear` into the generic `src/lib/groupByYear.ts` (`group.items`).
+- T3: extracted `<StarRating>` (clamp 0–5, negative/0→null, optional empty stars); gives `BookTimeline` its previously-missing aria-label. Videojogos `★ N/10` left untouched.
+- T4: unified `countStats` into `src/lib/countStats.ts` (generic over `{status,country}`); futebol/viagens re-export `StadiumStats`/`PlaceStats = CountStats`.
+- T5: collapsed BookCounters/StadiumCounters/GameCounters/PlaceCounters into one `<CounterPills>` (tone-by-slot, clickable Link/disabled via `href`+count). All 16 data-testids + href queries preserved.
+- T6: extracted `<ArticleCardRow>` replacing FootballWritings+TravelWritings (per-card `renderMeta` for excerpt vs country/status).
+- Review fixes: added `@/` alias to `vitest.config.ts` (source now uses `@/lib/...` consistently — the missing alias was a trap: relative→`@/` passed tsc but failed vitest); `<Prose>` wrapper (T1); renamed videojogos `countStats`→`countByStatus` (collision with the lib `countStats`).
+- 123 unit + 68 E2E (fresh server, CI=1) + build (SSG) green. `/code-review high` (7 finder angles + verify) = 0 correctness bugs.
+
+**Problems:**
+- `/code-review` flagged one real behavior change: a wishlist book seeded with `rating: 0` previously rendered "0/5 ☆☆☆☆☆" in the publications grid; `StarRating` returns null for falsy rating, so it now shows nothing. Judged correct (0 = unrated for an unread wishlist book), not a regression — accepted.
+- Reviewer subagents twice returned mid-thought without a findings table; re-dispatched to force the verdict. The "DRY" nit on the non-clickable `CounterPills` branch was a false lead (its testid must sit on the pill span itself, so wrapping `{pill}` would add a DOM node) — deduped instead by extracting shared `pillCls`/`inner`/`pill` locals while keeping DOM identical.
+
+**Decisions:** skipped the generic `ThemeLandingPage` shell (the 4 thematic heroes — map+grid / map+centered / spotlight / lamp-toggle — diverge too much; abstraction would be fragile) and the seed-boilerplate share (low value). Installed the Tailwind Typography plugin (owner choice) over hand-rolled utility classes, for proper Portable Text styling.
+
+---
+
+## 2026-06-14 — F6 SEO (metadata, dynamic OG, sitemap, robots)
+
+**Done:**
+- Brainstorm → spec → plan → subagent-driven (fresh subagent per task, two-stage review). 9 tasks + review fixes, atomic commits.
+- `src/lib/site.ts` (constants + `toLocale`) and `src/lib/seo.ts` (`buildMetadata`: canonical + hreflang pt/en/x-default + OG + twitter; `localizedUrl` pure resolver applying `localePrefix:'as-needed'`; `ogImageUrl`). getPathname doesn't resolve under vitest, so `localizedUrl` reads `routing.pathnames` directly.
+- Default metadata in the locale layout (`metadataBase`, `title.template`, OG/twitter/robots) + index page (`title:{absolute}`). Every page's `generate*Metadata` now flows through `buildMetadata`.
+- Dynamic OG at `/og` via `next/og` (branded theme card; static Fraunces instance — the variable ttf crashed satori; added `/og` to the next-intl proxy matcher exclusion).
+- Sanity `seo` object (optional metaTitle/metaDescription/ogImage) on `article` + 6 singletons; GROQ `coalesce` fallbacks (`seoTitle`/`seoDescription`/`seoImage`).
+- `sitemap.ts` (static keys derived from `routing.pathnames` × locales with hreflang; per-article-doc entries with `lastModified=_updatedAt`, token-gated) + `robots.ts` (disallow /studio + /api/, bare host).
+- New i18n `description` keys per namespace (pt+en). New env `NEXT_PUBLIC_SITE_URL`.
+- 130 unit + 73 E2E (fresh server) + build green. Decided (research-backed) on the dedicated optional `seo` object + `coalesce` fallback over derive-only or mandatory fields.
+
+**Problems:**
+- `/code-review high` (7 finder angles, 2 independent finders converged) caught a real SEO defect: article hreflang alternates were built from a single slug, but PT/EN articles are SEPARATE documents with DIFFERENT slugs (`uma-breve-historia-do-tempo` vs `a-brief-history-of-time`) and the seed creates no `translation.metadata` linkage — so the emitted `<link hreflang>` URLs 404. Fixed by dropping cross-locale `languages` on article pages (canonical-only) and emitting one sitemap entry per doc at its own localized URL (no broken alternates, no no-op dedup). Bilingual article hreflang deferred to a backlog item (needs translation linkage, created only when Rui translates via Studio).
+- Minor review fixes: robots `host` must be a bare hostname (`new URL(SITE_URL).host`); OG empty-`?title=` now falls back to SITE_NAME (`||` not `??`).
+- The new `seo` GROQ projections aren't in the generated query types (sanity-typegen not regenerated) → `as any` casts, matching the existing repo convention. Backlog: run sanity-typegen.
+
+**Decisions:** OG images dynamic (`next/og`) over static; per-locale URL prefix handled in `localizedUrl` (since getPathname needs request scope vitest lacks); article pages canonical-only until translation linkage exists.
+
+---
+
+## 2026-06-15 — F6 a11y audit fixes
+
+**Done:**
+- Thorough a11y audit (Explore agent over alt text / keyboard / ARIA / forms / motion), triaged, then 4 fixes subagent-driven (fresh implementer + spec + quality review per task, atomic commits).
+- **Skip-to-content link + single `<main>` landmark**: layout renders a focus-revealed `.skip-link` (i18n `Dock.skipToContent`) as the first focusable element → `#main-content`; `{children}` wrapped in the only `<main id="main-content" tabIndex={-1}>`. The 7 pages that each had their own `<main>` converted to `<div>` (no nested-main). `.skip-link` utility in `globals.css` (locked tokens only).
+- **ContactForm fields**: `required`/`aria-required`, `aria-invalid`, and conditional `aria-describedby` → error `<span>` `id`s, so AT associates each error with its field.
+- **LampHero**: off-state card-wrapping button got `aria-label={labels.lampOff}` (was an unlabeled button).
+- **WorldMap pins**: outer `<svg>` `role="img"`→`"group"` (was collapsing the subtree for AT); each pin `<g>` is now `tabIndex={0}` + `role="img"` + `aria-label`, with `onFocus`/`onBlur` mirroring hover so the tooltip shows on keyboard focus, plus a focus/hover ring `<circle>` (accent token). `pinLabel()` single-sources `<title>` + `aria-label`.
+- 130 unit + 75 E2E (fresh server, +2 new a11y tests) + build (SSG) green. `/code-review high` (all 7 angles traced over the diff) = 0 correctness bugs.
+
+**Decisions / discarded as non-issues:** external-link new-tab indicator (links are same-tab); `occasional-bounce` already reduced-motion gated; reduced-motion "faster duration" is WCAG-acceptable (not a failure); cover `alt ?? ''` next to an adjacent heading is decorative-valid (editor-controlled alt → Studio backlog); ContactForm success/error already had `role="status"`/`role="alert"`. Focusable map pins add one tab-stop per place — accepted as the intended fix (roving-tabindex would be gold-plating).
+
+**Backlog (a11y):** editor-required alt-text validation in Studio; revisit roving-tabindex if map pin counts grow large.
+
+---
+
+## 2026-06-15 — F6 Lighthouse: a11y + perf-JS
+
+**Done:**
+- Full Lighthouse run (24 URLs, mobile, prod build on :3100, CLI batched). **SEO 100** everywhere; **Best Practices 96** everywhere; **a11y 94–100**; **perf 80–94**. Subagent-driven (implementer + spec + quality review per task), atomic commits.
+- **Best Practices 96** root cause = `errors-in-console`: the `<SanityLive>` SSE to `ybcb9481.api.sanity.io` is blocked by CORS on localhost. Environmental → 100 in prod once `voxlopes.com` is added to the Sanity CORS origins. **Deploy-config item, not code.** (Also: the first run showed SEO 92 from a port mismatch — server on :3013 vs baked `NEXT_PUBLIC_SITE_URL=:3100` made the canonical point off-origin; re-running on :3100 → SEO 100. Lighthouse must be run on the port that matches the baked site URL.)
+- **a11y → 100** on all audited pages. Three real failures, all dark mode (next-themes `defaultTheme="system"` → Lighthouse renders dark, reachable by any dark-OS user):
+  1. **Contrast (ADR 008):** white-on-accent fills at 14px = 3.04–3.57:1; `CounterPills` shipped **hardcoded hex tones** (2.5–3.78:1) bypassing tokens; tinted chips 3.78/4.28. Fix = mode-aware `--on-accent` (`#1C1B1B` in dark → 4.82–5.65:1 on every accent, decided Option A over darkening fills), de-hardcode CounterPills onto the five `--color-accent-*` utilities (proven ≥4.5 as text by `tokens.test`), solid `bg-accent`/`text-on-accent` tags, muted chips → `text-text`. Strengthened `tokens.test` (filled-UI 3:1 → 4.5:1, both modes) so this can't regress.
+  2. **heading-order** on the 4 thematic pages: pure tag fixes (ArticleCardRow/FinishedMosaic h4→h3, LampHero SpotlightCard h3→h2) — visual size unchanged.
+  3. **label-content-name-mismatch** (livros): a regression from the prior a11y branch — the lamp-off card button's `aria-label` didn't contain its visible text (WCAG 2.5.3). Reverted that one attribute (the visible content names it).
+- **Perf-JS: no shippable win.** Investigation (read-only) found NO low-risk leak: the embedded Studio is fully isolated from `(site)`, `<WorldMap>`'s `world-atlas` JSON is correctly route-split (map pages only), next-intl messages + SanityLive are tiny. The ~130 KiB "unused-JS" is core-js polyfills (~39k, the only real lever) + irreducible framework runtime + `motion` (~42k, only removable by lazy-loading the global Dock → UX risk, deferred). **P1 modern `browserslist` is a no-op under Turbopack** (Next 16 build ignored it — core-js chunk byte-identical), so it was reverted rather than shipped as dead config. The meaningful perf gate is the **Vercel preview** (CDN + Brotli that localhost lacks) + the image pipeline (LCP).
+
+**Problems:**
+- `tests/publications.spec.ts` was red — but not from this branch: the test hardcoded `toHaveCount(1)` for 'read' books while the live Sanity dataset has drifted to **3**. Made the assertion a range (`>=1 && < livrosCount`) that proves the sub-filter narrows without coupling to seed counts.
+
+**Decisions:** Option A (mode-aware `--on-accent`, dark label on accent in dark) over darkening accent fills — cheaper (1 token, no new hexes), higher contrast headroom; ADR 008. Perf-JS left untouched (no low-risk win); re-validate perf on Vercel.
+
+**Deploy follow-ups:** add `voxlopes.com` to Sanity CORS origins (clears the BP console error → 100); re-run Lighthouse perf on the Vercel preview; optional `motion`/Dock lazy-load if perf needs it.

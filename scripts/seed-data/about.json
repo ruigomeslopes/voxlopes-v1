@@ -1,0 +1,16 @@
+{
+  "pt": {
+    "narrative": "Rui Lopes, 29 anos, de Braga. Apaixonado por futebol, livros, videojogos e por explorar o mundo. Quero ser um jornalista desportivo de qualidade — este site é a minha expressão dessas paixões. (Texto placeholder.)",
+    "hobbies": [
+      {"label": "Futebol", "icon": "⚽"}, {"label": "Leitura", "icon": "📚"},
+      {"label": "Videojogos", "icon": "🎮"}, {"label": "Viagens", "icon": "✈️"}
+    ]
+  },
+  "en": {
+    "narrative": "Rui Lopes, 29, from Braga. Passionate about football, books, games and exploring the world. I want to be a quality sports journalist — this site is my expression of those passions. (Placeholder text.)",
+    "hobbies": [
+      {"label": "Football", "icon": "⚽"}, {"label": "Reading", "icon": "📚"},
+      {"label": "Games", "icon": "🎮"}, {"label": "Travel", "icon": "✈️"}
+    ]
+  }
+}

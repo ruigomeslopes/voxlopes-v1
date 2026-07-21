@@ -1,0 +1,12 @@
+{
+  "pt": {
+    "heading": "Livros",
+    "intro": "Leio para abrandar e para discordar. Aqui ficam as notas — do que me marcou ao que está na fila de espera.",
+    "lampPrompt": "Acende o candeeiro para ver o que ando a ler."
+  },
+  "en": {
+    "heading": "Books",
+    "intro": "I read to slow down and to argue back. These are the notes — from what stayed with me to what's queued up next.",
+    "lampPrompt": "Turn on the lamp to see what I'm reading."
+  }
+}

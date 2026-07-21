@@ -1,0 +1,76 @@
+'use client';
+
+import {useEffect, useState} from 'react';
+import {selectMode, nextHidden, type DockMode, type ScrollDir} from './dock-state';
+
+type DockState = {
+  /** `undefined` until measured on the client — the Dock renders null meanwhile. */
+  mode: DockMode | undefined;
+  /** Auto hide/show for the desktop menu bar only. */
+  hidden: boolean;
+};
+
+/**
+ * Drives the Dock's responsive mode. Measures on the client after mount
+ * (SSR-safe: `mode` starts undefined to avoid a hydration flash), then tracks:
+ * - viewport width (resize) → mobile vs desktop variants,
+ * - hero visibility via an IntersectionObserver on `#{heroSentinelId}`,
+ * - scroll direction → hides the scrolled desktop bar on the way down.
+ */
+export function useDockState(heroSentinelId: string): DockState {
+  const [state, setState] = useState<DockState>({mode: undefined, hidden: false});
+
+  useEffect(() => {
+    let width = window.innerWidth;
+    let heroVisible = true;
+    let lastY = window.scrollY;
+
+    const apply = (dir: ScrollDir | null) => {
+      const mode = selectMode(width, heroVisible);
+      setState((prev) => ({
+        mode,
+        // On resize / hero changes keep the current hidden state (only meaningful
+        // for the desktop bar); a scroll event supplies a fresh direction.
+        hidden: dir ? nextHidden(mode, dir) : prev.hidden && mode === 'desktop-bar'
+      }));
+    };
+
+    const sentinel = document.getElementById(heroSentinelId);
+    let observer: IntersectionObserver | undefined;
+    if (sentinel) {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          heroVisible = entry.isIntersecting;
+          apply(null);
+        },
+        {threshold: 0}
+      );
+      observer.observe(sentinel);
+    } else {
+      // No hero sentinel on this page → treat as scrolled (bar / fab).
+      heroVisible = false;
+    }
+
+    const onResize = () => {
+      width = window.innerWidth;
+      apply(null);
+    };
+    const onScroll = () => {
+      const y = window.scrollY;
+      const dir: ScrollDir = y > lastY ? 'down' : 'up';
+      lastY = y;
+      apply(dir);
+    };
+
+    apply(null); // initial measure
+    window.addEventListener('resize', onResize, {passive: true});
+    window.addEventListener('scroll', onScroll, {passive: true});
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [heroSentinelId]);
+
+  return state;
+}

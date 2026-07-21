@@ -1,0 +1,1 @@
+Analisa o [[me]] para saberes quem eu sou e o [[AI]] para conseguires navegar neste PRD complexo do website voxlopes que pretendo criar.

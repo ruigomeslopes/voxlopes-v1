@@ -1,0 +1,4 @@
+- Rui Lopes, 29 anos, Braga - Portugal, quero ser um jornalista desportivo de qualidade
+- Gosto de futebol, livros, videojogos e explorar o mundo
+- o website voxlopes deve ser a minha expressão máxima das várias temáticas que me interessam
+- 

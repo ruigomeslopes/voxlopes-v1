@@ -1,0 +1,8 @@
+[
+  {"id": "braga", "name": "Braga", "country": "Portugal", "continent": "Europa", "lat": 41.55, "lng": -8.42, "status": "visited", "year": 2024, "visitedDate": "2024-06-10", "rating": 5, "highlight": true, "blurb": "Casa. O Bom Jesus ao amanhecer e tascas que sabem o teu nome.", "photos": ["PHOTO"]},
+  {"id": "lisboa", "name": "Lisboa", "country": "Portugal", "continent": "Europa", "lat": 38.72, "lng": -9.14, "status": "visited", "year": 2023, "visitedDate": "2023-09-02", "rating": 4, "blurb": "Eléctricos, miradouros e pastéis quentes ao fim da tarde.", "photos": ["PHOTO"]},
+  {"id": "madrid", "name": "Madrid", "country": "Spain", "continent": "Europa", "lat": 40.42, "lng": -3.70, "status": "visited", "year": 2022, "visitedDate": "2022-04-18", "rating": 4, "highlight": true, "blurb": "Tapas até de madrugada e o Prado numa manhã chuvosa.", "photos": ["PHOTO"]},
+  {"id": "london", "name": "London", "country": "United Kingdom", "continent": "Europa", "lat": 51.51, "lng": -0.13, "status": "visited", "year": 2019, "visitedDate": "2019-11-23", "rating": 3, "blurb": "Cinzento, caro e absolutamente eléctrico.", "photos": ["PHOTO"]},
+  {"id": "tokyo", "name": "Tokyo", "country": "Japan", "continent": "Ásia", "lat": 35.68, "lng": 139.69, "status": "wishlist"},
+  {"id": "rio", "name": "Rio de Janeiro", "country": "Brazil", "continent": "América do Sul", "lat": -22.91, "lng": -43.17, "status": "wishlist"}
+]

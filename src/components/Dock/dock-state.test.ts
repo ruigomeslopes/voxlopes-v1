@@ -1,0 +1,26 @@
+import {describe, expect, test} from 'vitest';
+import {nextHidden, selectMode} from './dock-state';
+
+describe('selectMode', () => {
+  test('desktop hero', () => expect(selectMode(1280, true)).toBe('desktop-hero'));
+  test('desktop scrolled', () => expect(selectMode(1280, false)).toBe('desktop-bar'));
+  test('tablet uses desktop variants', () =>
+    expect(selectMode(834, true)).toBe('desktop-hero'));
+  test('768 boundary is desktop', () =>
+    expect(selectMode(768, false)).toBe('desktop-bar'));
+  test('mobile hero', () => expect(selectMode(375, true)).toBe('mobile-hero'));
+  test('mobile scrolled', () => expect(selectMode(375, false)).toBe('mobile-fab'));
+});
+
+describe('nextHidden', () => {
+  test('bar hides on scroll down', () =>
+    expect(nextHidden('desktop-bar', 'down')).toBe(true));
+  test('bar shows on scroll up', () =>
+    expect(nextHidden('desktop-bar', 'up')).toBe(false));
+  test('hero never hides', () =>
+    expect(nextHidden('desktop-hero', 'down')).toBe(false));
+  test('mobile-hero never hides', () =>
+    expect(nextHidden('mobile-hero', 'down')).toBe(false));
+  test('fab never hides', () =>
+    expect(nextHidden('mobile-fab', 'down')).toBe(false));
+});

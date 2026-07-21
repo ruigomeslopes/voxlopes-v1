@@ -1,0 +1,235 @@
+{
+  "category": "livros",
+  "articles": [
+    {
+      "slug": {"pt": "uma-breve-historia-do-tempo", "en": "a-brief-history-of-time"},
+      "title": {"pt": "Uma Breve História do Tempo", "en": "A Brief History of Time"},
+      "excerpt": {
+        "pt": "Hawking consegue o que poucos cientistas alguma vez conseguiram: tornar a física teórica acessível sem a esvaziar. Uma leitura que fica.",
+        "en": "Hawking achieves what few scientists ever manage: making theoretical physics accessible without dumbing it down. A read that stays with you."
+      },
+      "publishedDaysAgo": 2,
+      "cover": true,
+      "meta": {"author": "Stephen Hawking", "rating": 5, "status": "read", "pages": 256, "finishedDaysAgo": 30, "favourite": true, "genre": "Ciência", "quote": "Seria o triunfo final da razão humana — porque aí conheceríamos o pensamento de Deus."},
+      "body": [
+        {
+          "style": "h2",
+          "pt": "O Universo ao Alcance de Todos",
+          "en": "The Universe Within Reach"
+        },
+        {
+          "style": "normal",
+          "pt": "Nunca pensei que um livro sobre cosmologia me prendesse tanto. Hawking parte dos gregos e dos primeiros modelos do cosmos até às teorias mais recentes sobre buracos negros e a origem do universo, e fá-lo de forma que qualquer pessoa com curiosidade genuína consegue acompanhar.",
+          "en": "I never expected a book about cosmology to grip me so completely. Hawking takes us from the Greeks and early models of the cosmos all the way to modern theories of black holes and the origin of the universe, doing so in a way that any genuinely curious reader can follow."
+        },
+        {
+          "style": "normal",
+          "pt": "O que mais me surpreendeu foi a honestidade intelectual de Hawking. Ele não esconde as incertezas da ciência — pelo contrário, apresenta-as como convites à especulação rigorosa. É raro encontrar essa postura num divulgador científico.",
+          "en": "What struck me most was Hawking's intellectual honesty. He doesn't hide the uncertainties of science — on the contrary, he presents them as invitations for rigorous speculation. That stance is rare in a science communicator."
+        },
+        {
+          "style": "h2",
+          "pt": "O Que Fica Depois de Fechar o Livro",
+          "en": "What Lingers After the Last Page"
+        },
+        {
+          "style": "normal",
+          "pt": "Há páginas que reli duas e três vezes — não porque fossem difíceis, mas porque me obrigavam a parar e olhar para cima. A secção sobre o tempo imaginário é daquelas que ficam connosco muito depois de terminarmos a leitura.",
+          "en": "There are pages I reread two or three times — not because they were difficult, but because they made me stop and look up from the book. The section on imaginary time is one of those passages that stays long after you've finished."
+        },
+        {
+          "style": "blockquote",
+          "pt": "«Seria o triunfo final da razão humana — porque aí conheceríamos o pensamento de Deus.»",
+          "en": "\"It would be the ultimate triumph of human reason — for then we would know the mind of God.\""
+        }
+      ]
+    },
+    {
+      "slug": {"pt": "o-homem-em-busca-de-sentido", "en": "mans-search-for-meaning"},
+      "title": {"pt": "O Homem em Busca de Sentido", "en": "Man's Search for Meaning"},
+      "excerpt": {
+        "pt": "Estou a meio deste testemunho brutal e luminoso ao mesmo tempo. Frankl desafia-nos a encontrar propósito mesmo quando tudo é retirado.",
+        "en": "I'm halfway through this brutal and luminous testimony. Frankl challenges us to find purpose even when everything has been taken away."
+      },
+      "publishedDaysAgo": 9,
+      "cover": true,
+      "meta": {"author": "Viktor E. Frankl", "rating": 4, "status": "reading", "pages": 200, "genre": "Filosofia", "quote": "Tudo pode ser tirado a um homem, exceto uma coisa: a última das liberdades humanas."},
+      "body": [
+        {
+          "style": "h2",
+          "pt": "Um Livro que Não Se Consegue Largar — Nem Se Quer",
+          "en": "A Book You Cannot Put Down — Nor Want To"
+        },
+        {
+          "style": "normal",
+          "pt": "Estou a ler este livro devagar, de propósito. Frankl descreve a vida nos campos de concentração nazis com uma contenção que torna a leitura ainda mais pesada. Não há dramatismo excessivo — há factos, observações, e uma vontade inabalável de compreender.",
+          "en": "I'm reading this book slowly, by choice. Frankl describes life in the Nazi concentration camps with a restraint that makes the reading heavier, not lighter. There's no melodrama — only facts, observations, and an unshakeable will to understand."
+        },
+        {
+          "style": "normal",
+          "pt": "A segunda parte, onde apresenta a logoterapia, está a revelar-se surpreendentemente prática. A ideia central — que o ser humano pode suportar quase tudo desde que encontre um porquê — ecoa Nietzsche, mas Frankl ancora-a numa experiência que poucos tiveram a infelicidade de conhecer.",
+          "en": "The second part, where he introduces logotherapy, is turning out to be surprisingly practical. The central idea — that human beings can endure almost anything as long as they find a why — echoes Nietzsche, but Frankl grounds it in an experience few have had the misfortune of living through."
+        },
+        {
+          "style": "normal",
+          "pt": "Ainda não terminei, por isso reservo o juízo final. Mas já agora digo: é um daqueles livros que muda ligeiramente a forma como se vê o dia seguinte.",
+          "en": "I haven't finished it yet, so I'll reserve final judgment. But I'll say this: it's one of those books that subtly shifts the way you see the next morning."
+        },
+        {
+          "style": "blockquote",
+          "pt": "«Tudo pode ser tirado a um homem, exceto uma coisa: a última das liberdades humanas — escolher a sua atitude perante qualquer circunstância.»",
+          "en": "\"Everything can be taken from a man but one thing: the last of the human freedoms — to choose one's attitude in any given set of circumstances.\""
+        }
+      ]
+    },
+    {
+      "slug": {"pt": "o-espirito-das-leis-montesquieu", "en": "the-spirit-of-the-laws-montesquieu"},
+      "title": {"pt": "O Espírito das Leis", "en": "The Spirit of the Laws"},
+      "excerpt": {
+        "pt": "Montesquieu na lista de espera há demasiado tempo. Tenho curiosidade em perceber como este tratado do século XVIII ainda molda o pensamento político contemporâneo.",
+        "en": "Montesquieu has been on my list for far too long. I'm curious to see how this eighteenth-century treatise still shapes contemporary political thought."
+      },
+      "publishedDaysAgo": 21,
+      "cover": true,
+      "meta": {"author": "Montesquieu", "rating": 0, "status": "wishlist", "pages": 720, "genre": "Política"},
+      "body": [
+        {
+          "style": "h2",
+          "pt": "Porquê Montesquieu Agora",
+          "en": "Why Montesquieu Now"
+        },
+        {
+          "style": "normal",
+          "pt": "Há leituras que adiamos durante anos porque nos parecem áridas, e depois arrependemo-nos de não as ter feito antes. Tenho a sensação de que é isso que vai acontecer com O Espírito das Leis. O tema — a relação entre as leis e as formas de governo, o clima, os costumes, o comércio — parece cada vez mais urgente.",
+          "en": "There are books we put off for years because they seem dry, and then regret not reading sooner. I suspect that's what will happen with The Spirit of the Laws. The subject — the relationship between laws and forms of government, climate, customs, trade — feels increasingly urgent."
+        },
+        {
+          "style": "normal",
+          "pt": "A separação de poderes que Montesquieu teorizou está no centro de quase todos os debates constitucionais modernos. Parece-me que vale a pena ir à fonte, em vez de continuar a consumir interpretações de segunda ou terceira mão.",
+          "en": "The separation of powers that Montesquieu theorised sits at the heart of almost every modern constitutional debate. It seems worthwhile to go to the source rather than continuing to consume second- or third-hand interpretations."
+        },
+        {
+          "style": "h2",
+          "pt": "O Que Espero Encontrar",
+          "en": "What I Hope to Find"
+        },
+        {
+          "style": "normal",
+          "pt": "Mais do que uma tese jurídica, espero encontrar um olhar comparativo sobre civilizações — algo que os filósofos iluministas faziam com uma abrangência que raramente se vê hoje. Se Montesquieu corresponder à reputação, será uma leitura densa mas recompensadora.",
+          "en": "More than a legal thesis, I hope to find a comparative look across civilisations — something Enlightenment philosophers did with a breadth rarely seen today. If Montesquieu lives up to his reputation, it will be a dense but rewarding read."
+        }
+      ]
+    },
+    {
+      "slug": {"pt": "o-nome-da-rosa", "en": "the-name-of-the-rose"},
+      "title": {"pt": "O Nome da Rosa", "en": "The Name of the Rose"},
+      "excerpt": {
+        "pt": "Estou a acompanhar Guilherme de Baskerville pelo labirinto da abadia com uma atenção que raramente dou a romances históricos. Eco não deixa cair o ritmo.",
+        "en": "I'm following William of Baskerville through the abbey's labyrinth with a focus I rarely give to historical fiction. Eco never lets the pace drop."
+      },
+      "publishedDaysAgo": 5,
+      "cover": true,
+      "meta": {"author": "Umberto Eco", "rating": 4, "status": "reading", "pages": 502, "genre": "Romance Histórico"},
+      "body": [
+        {
+          "style": "h2",
+          "pt": "Um Policial Medieval que É Muito Mais do que Isso",
+          "en": "A Medieval Thriller That Is Far More Than That"
+        },
+        {
+          "style": "normal",
+          "pt": "Estou a meio do livro e já percebi que Eco usa o formato do romance policial como pretexto para uma conversa muito mais densa sobre teologia, semiótica e a natureza do conhecimento. Guilherme de Baskerville é um franciscano que raciocina como Sherlock Holmes — e essa mistura é estranhamente convincente.",
+          "en": "I'm halfway through and have already realised that Eco uses the detective format as a pretext for a far denser conversation about theology, semiotics, and the nature of knowledge. William of Baskerville is a Franciscan who reasons like Sherlock Holmes — and that combination is strangely convincing."
+        },
+        {
+          "style": "normal",
+          "pt": "O que mais me surpreende é a textura do cenário: a abadia, a biblioteca proibida, as regras silenciosas que governam os monges. Eco constrói um mundo suficientemente fechado para gerar tensão genuína, e suficientemente aberto para deixar entrar luz da história real da Igreja.",
+          "en": "What surprises me most is the texture of the setting: the abbey, the forbidden library, the silent rules governing the monks. Eco builds a world closed enough to generate genuine tension, and open enough to let real Church history filter in."
+        }
+      ]
+    },
+    {
+      "slug": {"pt": "pensar-rapido-e-devagar", "en": "thinking-fast-and-slow"},
+      "title": {"pt": "Pensar, Depressa e Devagar", "en": "Thinking, Fast and Slow"},
+      "excerpt": {
+        "pt": "Kahneman desmonta com elegância os atalhos mentais que nos governam sem que nos apercebamos. Um livro que muda a forma como se observa o próprio pensamento.",
+        "en": "Kahneman dismantles with elegance the mental shortcuts that govern us without our noticing. A book that changes how you observe your own thinking."
+      },
+      "publishedDaysAgo": 400,
+      "cover": true,
+      "meta": {"author": "Daniel Kahneman", "rating": 5, "status": "read", "pages": 499, "finishedDaysAgo": 60, "favourite": true, "genre": "Psicologia", "quote": "A confiança que as pessoas têm nas suas convicções é principalmente uma medida de coerência narrativa, não da qualidade das provas."},
+      "body": [
+        {
+          "style": "h2",
+          "pt": "Sistema 1 e Sistema 2: Uma Distinção que Ficou",
+          "en": "System 1 and System 2: A Distinction That Stuck"
+        },
+        {
+          "style": "normal",
+          "pt": "Kahneman divide o pensamento em dois sistemas: o rápido, intuitivo e emocional, e o lento, deliberativo e lógico. O que torna o livro valioso não é apenas a teoria — é a quantidade de experiências reais que Kahneman cita para mostrar como o Sistema 1 nos engana sistematicamente, e como o Sistema 2 raramente intervém a tempo.",
+          "en": "Kahneman divides thinking into two systems: the fast, intuitive, and emotional; and the slow, deliberate, and logical. What makes the book valuable isn't just the theory — it's the volume of real experiments Kahneman cites to show how System 1 systematically deceives us, and how System 2 rarely intervenes in time."
+        }
+      ]
+    },
+    {
+      "slug": {"pt": "o-principe-maquiavel", "en": "the-prince-machiavelli"},
+      "title": {"pt": "O Príncipe", "en": "The Prince"},
+      "excerpt": {
+        "pt": "Maquiavel é mais nuançado e mais incómodo do que a reputação sugere. Reli-o com os olhos postos nos ciclos políticos de hoje — e a leitura ficou muito mais perturbadora.",
+        "en": "Machiavelli is more nuanced and more uncomfortable than his reputation suggests. I reread him with today's political cycles in mind — and the reading became far more unsettling."
+      },
+      "publishedDaysAgo": 800,
+      "cover": true,
+      "meta": {"author": "Nicolau Maquiavel", "rating": 4, "status": "read", "pages": 140, "finishedDaysAgo": 90, "genre": "Política", "quote": "É muito mais seguro ser temido do que amado, quando se tem de escolher entre as duas coisas."},
+      "body": [
+        {
+          "style": "h2",
+          "pt": "Além do Maquiavelismo de Pacotilha",
+          "en": "Beyond the Clichéd Machiavellianism"
+        },
+        {
+          "style": "normal",
+          "pt": "Há uma tendência para citar Maquiavel como sinónimo de cinismo político desavergonhado. Mas O Príncipe é um texto muito mais cuidadoso do que isso: é uma análise fria da virtù e da fortuna, do papel do acaso no poder, e das ilusões que os governantes não se podem dar ao luxo de manter. Reli-o e fiquei com a sensação de que é um manual de leitura da realidade, não um manual de manipulação.",
+          "en": "There's a tendency to cite Machiavelli as a synonym for shameless political cynicism. But The Prince is a far more careful text: a cold analysis of virtù and fortuna, the role of chance in power, and the illusions that rulers cannot afford to keep. Rereading it, I was left with the sense that it is a manual for reading reality, not a manual for manipulation."
+        }
+      ]
+    },
+    {
+      "slug": {"pt": "sapiens-harari", "en": "sapiens-harari"},
+      "title": {"pt": "Sapiens", "en": "Sapiens"},
+      "excerpt": {"pt": "Harari condensa toda a história da humanidade num único fio narrativo — ambicioso e provocador.", "en": "Harari condenses the whole of human history into a single narrative thread — ambitious and provocative."},
+      "publishedDaysAgo": 40,
+      "cover": true,
+      "meta": {"author": "Yuval Noah Harari", "rating": 5, "status": "read", "pages": 464, "finishedDaysAgo": 45, "favourite": false, "genre": "História", "quote": "Não há deuses no universo, nem nações, nem dinheiro — exceto na imaginação comum dos seres humanos."},
+      "body": [
+        {"style": "h2", "pt": "Uma História de Todos Nós", "en": "A History of Us All"},
+        {"style": "normal", "pt": "Harari arrisca uma síntese impossível e, na maior parte do tempo, consegue. Da revolução cognitiva à agrícola, o livro força-nos a olhar para a espécie de fora.", "en": "Harari attempts an impossible synthesis and, most of the time, pulls it off. From the cognitive to the agricultural revolution, the book forces us to look at our species from the outside."},
+        {"style": "blockquote", "pt": "«Não há deuses no universo, nem nações, nem dinheiro — exceto na imaginação comum dos seres humanos.»", "en": "\"There are no gods in the universe, no nations, no money — except in the common imagination of human beings.\""}
+      ]
+    },
+    {
+      "slug": {"pt": "o-conde-de-monte-cristo", "en": "the-count-of-monte-cristo"},
+      "title": {"pt": "O Conde de Monte Cristo", "en": "The Count of Monte Cristo"},
+      "excerpt": {"pt": "Vingança, paciência e reinvenção num romance que não envelhece. Dumas no seu auge.", "en": "Revenge, patience and reinvention in a novel that never ages. Dumas at his peak."},
+      "publishedDaysAgo": 75,
+      "cover": true,
+      "meta": {"author": "Alexandre Dumas", "rating": 4, "status": "read", "pages": 1276, "finishedDaysAgo": 80, "genre": "Clássico", "quote": "Toda a sabedoria humana está contida nestas duas palavras: esperar e ter esperança."},
+      "body": [
+        {"style": "h2", "pt": "A Paciência da Vingança", "en": "The Patience of Revenge"},
+        {"style": "normal", "pt": "Mais do que uma história de vingança, é um estudo sobre o tempo e a transformação. Edmond Dantès demora anos a tornar-se outro homem, e Dumas faz-nos esperar com ele.", "en": "More than a revenge story, it's a study of time and transformation. Edmond Dantès takes years to become another man, and Dumas makes us wait with him."}
+      ]
+    },
+    {
+      "slug": {"pt": "a-insustentavel-leveza-do-ser", "en": "the-unbearable-lightness-of-being"},
+      "title": {"pt": "A Insustentável Leveza do Ser", "en": "The Unbearable Lightness of Being"},
+      "excerpt": {"pt": "Kundera na minha lista há meses. Curioso por esta meditação sobre o peso das escolhas.", "en": "Kundera has been on my list for months. Curious about this meditation on the weight of our choices."},
+      "publishedDaysAgo": 15,
+      "cover": true,
+      "meta": {"author": "Milan Kundera", "rating": 0, "status": "wishlist", "pages": 314, "genre": "Romance"},
+      "body": [
+        {"style": "h2", "pt": "Porquê Agora", "en": "Why Now"},
+        {"style": "normal", "pt": "Adiei este livro durante demasiado tempo. A premissa — que vivemos apenas uma vez e por isso nada se repete nem se ensaia — não me larga.", "en": "I put this book off for too long. The premise — that we live only once, so nothing repeats or rehearses — won't let go of me."}
+      ]
+    }
+  ]
+}

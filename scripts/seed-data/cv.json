@@ -1,0 +1,30 @@
+{
+  "pt": {
+    "experience": [
+      {"company": "Jornal Desportivo (placeholder)", "role": "Jornalista", "start": "2023", "end": "", "description": "Cobertura de futebol nacional."},
+      {"company": "Rádio Local (placeholder)", "role": "Estagiário", "start": "2021", "end": "2023", "description": "Produção de conteúdo desportivo."}
+    ],
+    "education": [
+      {"institution": "Universidade do Minho (placeholder)", "course": "Comunicação Social", "start": "2017", "end": "2020"}
+    ],
+    "certificates": [{"name": "Curso de Jornalismo Desportivo (placeholder)", "issuer": "CENJOR", "year": "2021"}],
+    "skills": [{"label": "Escrita", "group": "Conteúdo"}, {"label": "Edição de vídeo", "group": "Produção"}],
+    "languages": [{"name": "Português", "level": "native"}, {"name": "Inglês", "level": "C1"}],
+    "awards": [{"name": "Placeholder", "year": "2022", "description": "A preencher."}],
+    "volunteering": [{"org": "Clube local (placeholder)", "role": "Comunicação", "start": "2019", "end": "2020"}]
+  },
+  "en": {
+    "experience": [
+      {"company": "Sports Newspaper (placeholder)", "role": "Journalist", "start": "2023", "end": "", "description": "National football coverage."},
+      {"company": "Local Radio (placeholder)", "role": "Intern", "start": "2021", "end": "2023", "description": "Sports content production."}
+    ],
+    "education": [
+      {"institution": "University of Minho (placeholder)", "course": "Media & Communication", "start": "2017", "end": "2020"}
+    ],
+    "certificates": [{"name": "Sports Journalism Course (placeholder)", "issuer": "CENJOR", "year": "2021"}],
+    "skills": [{"label": "Writing", "group": "Content"}, {"label": "Video editing", "group": "Production"}],
+    "languages": [{"name": "Portuguese", "level": "native"}, {"name": "English", "level": "C1"}],
+    "awards": [{"name": "Placeholder", "year": "2022", "description": "To be filled."}],
+    "volunteering": [{"org": "Local club (placeholder)", "role": "Communications", "start": "2019", "end": "2020"}]
+  }
+}

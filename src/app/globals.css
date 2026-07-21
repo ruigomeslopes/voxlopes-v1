@@ -1,0 +1,218 @@
+@import 'tailwindcss';
+@plugin "@tailwindcss/typography";
+
+/* ---------- Lúmen (light) — mode-aware, dark accents for light ground ---------- */
+:root {
+  --bg: #FBF7F3;
+  --surface: #F1EBE4;
+  --surface-2: #E7E0D8;
+  --border: #D9D2CA;
+  --text: #1A1613;
+  --text-muted: #5C564F;
+  --text-faint: #8A8279;
+  --error: #B3261E;
+  --ok: #1E7A45;
+  --on-accent: #FFFFFF;
+  --accent-lt: #C24E10;
+
+  --accent-default: #B0470C;
+  --accent-livros: #8A5A12;
+  --accent-futebol: #1F7A45;
+  --accent-videojogos: #5B43B8;
+  --accent-viagens: #245C99;
+  --games-2: #0D7268;
+  --book-read: #9A4A0E;
+  --book-reading: #1F7A45;
+  --book-wishlist: #5B43B8;
+}
+
+/* ---------- Nocturno (dark) — canonical, neon on near-black ---------- */
+.dark {
+  --bg: #08070A;
+  --surface: #141210;
+  --surface-2: #1C1916;
+  --border: #2A2724;
+  --text: #F2EDE8;
+  --text-muted: #A9A29B;
+  --text-faint: #6E6862;
+  --error: #FF5C5C;
+  --ok: #37D67A;
+  /* Dark label on the vibrant neon/orange fills clears AA (ADR 010). */
+  --on-accent: #161310;
+  --accent-lt: #FF8C4D; /* inline/body accent text on dark */
+
+  --accent-default: #FF6A1A; /* orange — global brand */
+  --accent-livros: #FFB347;
+  --accent-futebol: #3DE07B;
+  --accent-videojogos: #8B6CFF;
+  --accent-viagens: #4FA8FF;
+  --games-2: #00E5D0;
+  --book-read: #FF8A3D;
+  --book-reading: #3DE07B;
+  --book-wishlist: #B69CFF;
+}
+
+/* ---------- accent resolution (ADR 010) ----------
+   --accent  = global ORANGE brand (links, dock, primary CTA). The user's
+               settings picker (data-accent) overrides it.
+   --accent-world = per-world neon, set by each world layout's data-theme.
+               Defaults to the brand when no world is active. Consumed inside
+               world sections (built in F7.2+); harmless globally until then. */
+html {
+  --accent: var(--accent-default);
+  --accent-world: var(--accent-default);
+}
+html[data-theme='livros'] { --accent-world: var(--accent-livros); }
+html[data-theme='futebol'] { --accent-world: var(--accent-futebol); }
+html[data-theme='videojogos'] { --accent-world: var(--accent-videojogos); }
+html[data-theme='viagens'] { --accent-world: var(--accent-viagens); }
+html[data-accent='default'] { --accent: var(--accent-default); }
+html[data-accent='livros'] { --accent: var(--accent-livros); }
+html[data-accent='futebol'] { --accent: var(--accent-futebol); }
+html[data-accent='videojogos'] { --accent: var(--accent-videojogos); }
+html[data-accent='viagens'] { --accent: var(--accent-viagens); }
+
+/* ---------- Tailwind theme (semantic tokens only) ---------- */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+  --color-error: var(--error);
+  --color-ok: var(--ok);
+  --color-accent: var(--accent);
+  --color-accent-lt: var(--accent-lt);
+  --color-accent-world: var(--accent-world);
+  --color-on-accent: var(--on-accent);
+  --color-games-2: var(--games-2);
+
+  --color-accent-default: var(--accent-default);
+  --color-accent-livros: var(--accent-livros);
+  --color-accent-futebol: var(--accent-futebol);
+  --color-accent-videojogos: var(--accent-videojogos);
+  --color-accent-viagens: var(--accent-viagens);
+  --color-book-read: var(--book-read);
+  --color-book-reading: var(--book-reading);
+  --color-book-wishlist: var(--book-wishlist);
+
+  --font-display: var(--font-fraunces);
+  --font-sans: var(--font-inter);
+  --font-mono-hud: var(--font-space-grotesk);
+}
+
+/* dark variant follows the .dark class (next-themes) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  /* PRD: theme switch must transition softly */
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ---------- skip-to-content link (a11y) ----------
+   Visually hidden until focused, then brought on-screen. */
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -100%;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background-color: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  transition: top 0.2s ease;
+}
+.skip-link:focus-visible {
+  top: 0.5rem;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- index hero ---------- */
+
+/* Semantic inline links: underline expands right→left on hover/focus. */
+.premium-link {
+  position: relative;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.premium-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 2px;
+  background-color: var(--accent);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.3s ease-out;
+}
+.premium-link:hover::after,
+.premium-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+@keyframes occasional-bounce {
+  0%, 85%, 100% { transform: translateY(0); }
+  90% { transform: translateY(8px); }
+  95% { transform: translateY(-4px); }
+}
+.occasional-bounce {
+  animation: occasional-bounce 5s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .premium-link::after {
+    transition: none;
+    transform: scaleX(1); /* static underline instead of animating */
+  }
+  .occasional-bounce {
+    animation: none;
+  }
+}
+
+/* ---------- Nocturno depth utilities (ADR 010) ---------- */
+
+.surface-glass {
+  background-color: color-mix(in srgb, var(--surface) 60%, transparent);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+}
+
+.glow-accent {
+  box-shadow: 0 0 40px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.neon-ring {
+  box-shadow:
+    0 0 0 1px currentColor,
+    0 0 34px color-mix(in srgb, currentColor 40%, transparent);
+}
+
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 3px,
+    rgba(255, 255, 255, 0.012) 4px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain::after { opacity: 0; }
+}

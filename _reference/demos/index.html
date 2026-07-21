@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        .mac-dock-container {
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            width: 56px;
+            height: 56px;
+        }
+        .mac-dock-item {
+            transform-origin: bottom center;
+            width: 56px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: inherit;
+            text-decoration: none;
+        }
+        .mac-dock-tooltip {
+            position: absolute;
+            top: -50px;
+            background: rgba(30, 30, 30, 0.7);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            color: #ffffff;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            opacity: 0;
+            transform: translateY(10px) scale(0.9);
+            transition: all 0.15s cubic-bezier(0.25, 1, 0.5, 1);
+            pointer-events: none;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 100;
+        }
+
+        @keyframes occasional-bounce {
+            0%, 85%, 100% { transform: translateY(0); }
+            90% { transform: translateY(8px); }
+            95% { transform: translateY(-4px); }
+        }
+        .occasional-bounce {
+            animation: occasional-bounce 5s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+        }
+        
+        .premium-link {
+            position: relative;
+            color: #994532; /* tertiary color */
+            font-weight: 600;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        .premium-link::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            bottom: -2px;
+            left: 0;
+            background-color: #994532;
+            transform: scaleX(0);
+            transform-origin: bottom right;
+            transition: transform 0.3s ease-out;
+        }
+        .premium-link:hover::after {
+            transform: scaleX(1);
+            transform-origin: bottom left;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-variant": "#e5e2e1",
+                        "on-surface-variant": "#454843",
+                        "surface-tint": "#5e5f5c",
+                        "on-primary-fixed-variant": "#464744",
+                        "inverse-on-surface": "#f4f0ef",
+                        "inverse-surface": "#313030",
+                        "surface-container-highest": "#e5e2e1",
+                        "primary-fixed": "#e3e2df",
+                        "tertiary-fixed": "#ffdad3",
+                        "on-secondary-fixed-variant": "#474746",
+                        "surface-container": "#f1edec",
+                        "on-error-container": "#93000a",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-fixed": "#1b1c1a",
+                        "on-primary": "#ffffff",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary-fixed-dim": "#c8c6c5",
+                        "on-secondary": "#ffffff",
+                        "primary": "#5e5f5c",
+                        "surface-container-low": "#f7f3f2",
+                        "secondary": "#5f5e5e",
+                        "on-tertiary-container": "#b55a46",
+                        "on-primary-container": "#747471",
+                        "tertiary-fixed-dim": "#ffb4a4",
+                        "surface": "#fcf8f7",
+                        "surface-bright": "#fcf8f7",
+                        "on-tertiary-fixed": "#3e0500",
+                        "on-background": "#1c1b1b",
+                        "on-tertiary-fixed-variant": "#7b2e1d",
+                        "outline": "#757873",
+                        "error": "#ba1a1a",
+                        "primary-container": "#fdfcf8",
+                        "on-secondary-container": "#636262",
+                        "surface-container-high": "#ebe7e6",
+                        "tertiary": "#994532",
+                        "primary-fixed-dim": "#c7c7c3",
+                        "secondary-fixed": "#e5e2e1",
+                        "on-secondary-fixed": "#1c1b1b",
+                        "inverse-primary": "#c7c7c3",
+                        "secondary-container": "#e2dfde",
+                        "outline-variant": "#c5c7c1",
+                        "surface-dim": "#ddd9d8",
+                        "on-surface": "#1c1b1b",
+                        "tertiary-container": "#fffbff",
+                        "on-error": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "background": "#fcf8f7"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "margin-sm": "16px",
+                        "section-gap-mobile": "80px",
+                        "margin-md": "32px",
+                        "section-gap": "160px",
+                        "container-max": "1200px",
+                        "gutter": "32px",
+                        "margin-lg": "64px"
+                    },
+                    "fontFamily": {
+                        "headline-md-mobile": ["Libre Caslon Text"],
+                        "display-lg": ["Libre Caslon Text"],
+                        "body-lg": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-md": ["Libre Caslon Text"],
+                        "display-lg-mobile": ["Libre Caslon Text"]
+                    },
+                    "fontSize": {
+                        "headline-md-mobile": ["28px", {"lineHeight": "1.3", "fontWeight": "400"}],
+                        "display-lg": ["72px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "400"}],
+                        "body-lg": ["20px", {"lineHeight": "1.6", "letterSpacing": "-0.01em", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "1.2", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "headline-md": ["40px", {"lineHeight": "1.3", "fontWeight": "400"}],
+                        "display-lg-mobile": ["44px", {"lineHeight": "1.2", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface antialiased selection:bg-tertiary-fixed selection:text-on-tertiary-fixed">
+<!-- TopAppBar from JSON -->
+<main class="min-h-screen flex flex-col md:flex-row">
+<!-- Left Half: Narrative Content -->
+<section class="w-full md:w-1/2 min-h-[614px] md:min-h-screen bg-primary-container flex items-center justify-center px-margin-md md:px-margin-lg py-section-gap-mobile md:py-0">
+<div class="max-w-xl text-center md:text-left"><h2 class="font-headline-md text-headline-md-mobile md:text-headline-md mb-4 text-on-surface uppercase tracking-widest">Rui Lopes</h2>
+<h1 class="font-display-lg text-display-lg-mobile md:text-display-lg mb-8 text-on-surface leading-tight">
+                    Reflections on a <span class="italic">Culturated</span> Life.
+                </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+                    I'm driven by capturing the brightest moments and putting them into words. I have different potions and this is the place where you can <a href="#" class="premium-link">read all about them</a>. From <a href="#" class="premium-link">books</a> and <a href="#" class="premium-link">movie reviews</a>, while traveling through the astonishing <a href="#" class="premium-link">video game world</a>, these articles are my own thoughts on an ever growing global source of entertainment. My page also features my best <a href="#" class="premium-link">traveling experiences on different countries</a>, whilst I also share my <a href="#" class="premium-link">views on football and my favorite sports</a>.
+                </p>
+<div class="mt-12 flex justify-center md:justify-start">
+<div class="h-px w-24 bg-outline-variant opacity-30"></div>
+</div>
+</div>
+</section>
+<!-- Right Half: Visual Content -->
+<section class="w-full md:w-1/2 min-h-[512px] md:min-h-screen relative overflow-hidden bg-surface-dim">
+<img alt="Portrait of a creator in a modern stadium" class="absolute inset-0 w-full h-full object-cover" data-alt="A high-quality, professional portrait of a person standing inside a modern, sun-drenched football stadium. The person is dressed in smart-casual attire, looking thoughtful. The composition is clean and minimalist, with the stadium's architecture providing a textured, blurred background (bokeh). High-end photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAv227gSZmSU8UBtBfet-6HeRwNCS8RSRE-lQmRZ2DlzQN6hM2db4IrP4648_iGc8mLzKeUuDI32N9Xx0uAdr-G4E-Cc14c-kBdEEUc4Xq_OSanbX73iIuAhfSfJ5oHxGauM4ehWPLmO3M3xfkWbESV0B5SKjU4208Q2q4NJcE7oNmaq7BMAQMJ8MDydZ-U2B1fZNCHRTAXqbMh2H0oDPQrzANChi03BsRTuzSBctPqmtDyaV0k_dR1XRUZbu2bpX2gmLDPoCSnQqM"/>
+<div class="absolute inset-0 bg-on-surface/5 mix-blend-overlay"></div>
+</section>
+</main>
+<!-- BottomNavBar from JSON (Floating Dock) -->
+<nav id="mac-dock" class="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex gap-1 items-end rounded-3xl px-8 py-4 mx-auto w-fit bg-surface-container/80 dark:bg-inverse-surface/80 backdrop-blur-2xl border border-white/20 shadow-xl mb-6">
+    <div class="mac-dock-container text-primary dark:text-primary-fixed-dim">
+        <div class="mac-dock-tooltip">Home</div>
+        <a class="mac-dock-item" href="#"><span class="material-symbols-outlined !text-[32px]">home</span></a>
+    </div>
+    <div class="mac-dock-container text-on-surface-variant opacity-60 hover:opacity-100 transition-opacity">
+        <div class="mac-dock-tooltip">Sobre Mim</div>
+        <a class="mac-dock-item" href="#"><span class="material-symbols-outlined !text-[32px]">person</span></a>
+    </div>
+    <div class="mac-dock-container text-on-surface-variant opacity-60 hover:opacity-100 transition-opacity">
+        <div class="mac-dock-tooltip">Curriculum Vitae</div>
+        <a class="mac-dock-item" href="#"><span class="material-symbols-outlined !text-[32px]">description</span></a>
+    </div>
+    <div class="mac-dock-container text-on-surface-variant opacity-60 hover:opacity-100 transition-opacity">
+        <div class="mac-dock-tooltip">Todas as Publicações</div>
+        <a class="mac-dock-item" href="#"><span class="material-symbols-outlined !text-[32px]">edit</span></a>
+    </div>
+    <div class="mac-dock-container text-on-surface-variant opacity-60 hover:opacity-100 transition-opacity">
+        <div class="mac-dock-tooltip">Futebol</div>
+        <a class="mac-dock-item" href="#"><span class="material-symbols-outlined !text-[32px]">sports_soccer</span></a>
+    </div>
+    <div class="mac-dock-container text-on-surface-variant opacity-60 hover:opacity-100 transition-opacity">
+        <div class="mac-dock-tooltip">Viagens</div>
+        <a class="mac-dock-item" href="#"><span class="material-symbols-outlined !text-[32px]">flight</span></a>
+    </div>
+    <div class="mac-dock-container text-on-surface-variant opacity-60 hover:opacity-100 transition-opacity">
+        <div class="mac-dock-tooltip">Livros</div>
+        <a class="mac-dock-item" href="#"><span class="material-symbols-outlined !text-[32px]">menu_book</span></a>
+    </div>
+    <div class="mac-dock-container text-on-surface-variant opacity-60 hover:opacity-100 transition-opacity">
+        <div class="mac-dock-tooltip">Jogos</div>
+        <a class="mac-dock-item" href="#"><span class="material-symbols-outlined !text-[32px]">videogame_asset</span></a>
+    </div>
+    <div class="mac-dock-container text-on-surface-variant opacity-60 hover:opacity-100 transition-opacity">
+        <div class="mac-dock-tooltip">Definições</div>
+        <a class="mac-dock-item" href="#"><span class="material-symbols-outlined !text-[32px]">settings</span></a>
+    </div>
+    <div class="mac-dock-container text-on-surface-variant opacity-60 hover:opacity-100 transition-opacity">
+        <div class="mac-dock-tooltip">Contactos</div>
+        <a class="mac-dock-item" href="#"><span class="material-symbols-outlined !text-[32px]">mail</span></a>
+    </div>
+</nav>
+
+<!-- Scroll Arrows -->
+<div class="fixed bottom-12 left-12 z-50 text-on-surface/60 hover:text-on-surface transition-colors cursor-pointer occasional-bounce drop-shadow-md">
+    <span class="material-symbols-outlined !text-[40px]">arrow_downward</span>
+</div>
+<div class="fixed bottom-12 right-12 z-50 text-on-surface/60 hover:text-on-surface transition-colors cursor-pointer occasional-bounce drop-shadow-md">
+    <span class="material-symbols-outlined !text-[40px]">arrow_downward</span>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const dock = document.getElementById('mac-dock');
+        if (!dock) return;
+        const containers = dock.querySelectorAll('.mac-dock-container');
+        const baseWidth = 56;
+        const maxScale = 1.6;
+        const effectRange = 150;
+
+        document.addEventListener('mousemove', (e) => {
+            const dockRect = dock.getBoundingClientRect();
+            // Check if cursor is vertically near the dock
+            const isNearDock = e.clientY > dockRect.top - 80 && e.clientY < dockRect.bottom + 40;
+            
+            containers.forEach(container => {
+                const item = container.querySelector('.mac-dock-item');
+                const tooltip = container.querySelector('.mac-dock-tooltip');
+                let scale = 1;
+                
+                if (isNearDock) {
+                    const rect = container.getBoundingClientRect();
+                    const centerX = rect.left + rect.width / 2;
+                    const distance = Math.abs(e.clientX - centerX);
+                    
+                    if (distance < effectRange) {
+                        // Smooth cosine wave calculation
+                        const curve = Math.cos((distance / effectRange) * (Math.PI / 2));
+                        scale = 1 + (maxScale - 1) * Math.pow(curve, 1.5);
+                    }
+                    
+                    // Remove transition for instant mapping
+                    container.style.transition = 'none';
+                    if (item) item.style.transition = 'none';
+                } else {
+                    // Re-add transition when mouse leaves
+                    container.style.transition = 'width 0.2s ease-out';
+                    if (item) item.style.transition = 'transform 0.2s ease-out';
+                }
+                
+                container.style.width = `${baseWidth * scale}px`;
+                if (item) {
+                    item.style.transform = `scale(${scale}) translateY(-${(scale - 1) * 6}px)`;
+                }
+                
+                // Tooltip visibility
+                if (tooltip) {
+                    if (isNearDock && Math.abs(e.clientX - (container.getBoundingClientRect().left + container.getBoundingClientRect().width / 2)) < 35) {
+                        tooltip.style.opacity = '1';
+                        tooltip.style.transform = 'translateY(0) scale(1)';
+                    } else {
+                        tooltip.style.opacity = '0';
+                        tooltip.style.transform = 'translateY(10px) scale(0.9)';
+                    }
+                }
+            });
+        });
+        
+        document.addEventListener('mouseleave', () => {
+            containers.forEach(container => {
+                container.style.transition = 'width 0.3s ease-out';
+                container.style.width = `${baseWidth}px`;
+                const item = container.querySelector('.mac-dock-item');
+                if (item) {
+                    item.style.transition = 'transform 0.3s ease-out';
+                    item.style.transform = `scale(1) translateY(0)`;
+                }
+                const tooltip = container.querySelector('.mac-dock-tooltip');
+                if (tooltip) {
+                    tooltip.style.opacity = '0';
+                    tooltip.style.transform = 'translateY(10px) scale(0.9)';
+                }
+            });
+        });
+    });
+</script>
+
+</body></html>
