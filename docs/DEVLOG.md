@@ -4,6 +4,27 @@ Session diary, newest first. Each entry: date, what was done, problems hit, deci
 
 ---
 
+## 2026-07-21 — F6 code items closed: focused review + converter hardening (post-recovery)
+
+**Context.** Resumed after the iCloud move + reconstruction. STATUS.md said we were on `feat/f6-analytics-image-pipeline` pending `/code-review` + merge — **the branch no longer exists**. The recovery left three commits on a single branch, with `b05302d` ("baseline commit of full project tree") already containing every F6 code item. So there was no diff and no merge; the review was re-scoped to the two deliverables themselves.
+
+**Housekeeping.** Renamed `master` → `main` (the whole protocol in AGENTS.md assumes `main`). Deleted `check.mjs`, the Sanity debug script the 2026-07-11 entry flagged as do-not-commit — the baseline sweep committed it anyway. Checked before deleting: it read the token from `process.env`/`.env.local`, so **no secret was ever committed**.
+
+**Review (two parallel reviewers, one per deliverable).**
+
+- **Vercel Analytics — clean, no changes.** Verified against the installed package rather than assumed: `@vercel/analytics@2` does export `./next` (and it is the right entry — only that build imports `next/navigation` and reports `framework: "next"`, so `computeRoute`'s `/[slug]` normalization survives; `/react` would lose it). `dist/next/index.mjs` starts with `"use client"` and wraps itself in `<Suspense fallback={null}>` with `useSearchParams` *below* that boundary, so rendering it from the async server layout neither needs a wrapper nor opts the route into dynamic rendering. Placement inside `NextIntlClientProvider` is irrelevant — it renders `null` and injects its script via `document.head.appendChild` in an effect. `src/proxy.ts:10` already excludes `_vercel`, so next-intl won't rewrite `/_vercel/insights/*`, and no CSP exists to block it. Two **operational** prerequisites (not code): Web Analytics must be enabled for the project in the Vercel dashboard, and the package deliberately doesn't track in development.
+- **`scripts/heic-to-webp.mjs` — 1 Critical + 3 Important, all reproduced, all fixed.** Details in CHANGELOG. The Critical one is worth restating: `foo.heic` + `foo.heif` in the same folder both wrote `foo.webp`, the second silently destroying the first, while the script printed `2 converted` and exited 0 — exactly the "photo dump" case this tool exists for. Fixed by never overwriting an existing destination without `--force`.
+
+**The interesting finding was a wrong comment, not a wrong line.** The header claimed sharp's `.rotate()` bakes in the EXIF orientation — the reason sideways iPhone photos come out upright. Empirically false: `heic-convert` builds the PNG from raw RGBA through pngjs and writes no EXIF, so `.rotate()` (no angle, no orientation metadata) is a documented no-op in this pipeline. Orientation is nonetheless correct because **libheif applies the HEIF `irot` transform at decode time** — verified with an asymmetric orientation-6 HEIC (left-half red / right-half blue, 400x200 → 200x400, red on top, blue below). The practical risk was a maintainer trusting a safety net that isn't there: a HEIC carrying orientation only in EXIF with no `irot` box would emerge unrotated. `.rotate()` stays (free, and does help such an input); the comment now tells the truth.
+
+**Deliberately not fixed (backlog).** The loop is sequential at ~9 s/file on a 12 MP HEIC (measured: 4.9 s decode + 4.0 s encode, peak RSS 302 MB, PNG intermediate 10.3 MB) — 500 photos ≈ 75 minutes on one core. A bounded-concurrency map (4–8, capped because peak RSS multiplies) is the fix; not needed until Rui actually bulk-converts. Memory is *not* a problem: buffers are per-file and collectable, not accumulated.
+
+**Gates:** `tsc` 0 errors, 229 unit tests, eslint clean on the script, `next build` green (SSG intact, `ƒ Proxy (Middleware)` active). Script re-smoke-tested across 8 invocations (happy path, collision, idempotent re-run, `--force`, flag-swallowing, fractional quality, extra positional, `--out` pointing at a file).
+
+**F6 code is now closed.** What remains is Diogo's, and none of it is code: Vercel env vars, Sanity CORS origins, then Lighthouse against the live preview.
+
+---
+
 ## 2026-07-11 — Fix: `/publicacoes` book grid stuck at 3 (stale sanityFetch cache)
 
 **Reported:** `/publicacoes?categoria=livros&estado=read` showed only 3 books despite ~20 being authored in Studio.
