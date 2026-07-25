@@ -4,6 +4,18 @@ Session diary, newest first. Each entry: date, what was done, problems hit, deci
 
 ---
 
+## 2026-07-25 — GitHub offsite backup restored; landing-page copy in discussion
+
+**Backup.** The post-recovery repo was local-only — no remote, never pushed — which is the exact single-disk exposure the iCloud loss punished. Created **`github.com/ruigomeslopes/voxlopes-v1` (PRIVATE)**, set `origin`, pushed `main` with upstream tracking. Confirmed in sync (`main...origin/main` 0/0). **Secrets check before pushing:** only `.env.example` is tracked; `.env.local` is gitignored and stayed local — no Sanity/Resend tokens left the machine. `gh` already authed as `ruigomeslopes`. From now on, push after commits so the offsite copy stays current.
+
+**Confidence check.** Rui wanted to see the site alive again after the move. Booted `next dev` — **`Ready in ~1s`** (was ~76 s on iCloud), all 15 routes 200 (incl. `/studio`), **0 console errors** in real Chrome across every page, per-world accents correct from first paint (no FOUC), and `/publicacoes?categoria=livros` renders all 20 books (the stale-cache fix held through the move + a cold `.next`). Screenshots delivered.
+
+**Claude-Design workflow.** Rui iterates design in a separate Claude conversation ("Claude Design"). It had been reading the *old* iCloud folder via a live connection that broke when we moved+deleted it; re-attaching `~/Developer/voxlopes-v1` synced it (verified by asking it to echo `ArticleCard.tsx`'s first 5 lines — matched disk). Established the durable pattern: for single-component design chats, paste the current file (I hand over the fresh copy on request); for a whole surface, re-attach the folder fresh at session start. Prepared a landing-page briefing + the two index screenshots for that conversation.
+
+**Also.** Confirmed via Rui's account screenshots it's his own **Pro** plan (individual — rules out a shared team/org; a shared *login* on Diogo's phone remains the likely notifications cause, fixable by a password change). A design nit was raised on the book `ArticleCard` (variable gap between synopsis and date, caused by variable title height + `mt-auto` date) — diagnosed as correct behaviour, not a bug; Rui chose to keep titles un-truncated. No code changed for it.
+
+**Landing-page hero copy (open).** Drafted 3 PT directions for the left-side hero text (name kicker + headline + 2 paragraphs). Not chosen, not applied. Next: on Rui's pick, write PT+EN and wire into `HomePage` i18n. Guardrail: don't reuse the `WorldGateway` heading.
+
 ## 2026-07-21 — F6 code items closed: focused review + converter hardening (post-recovery)
 
 **Context.** Resumed after the iCloud move + reconstruction. STATUS.md said we were on `feat/f6-analytics-image-pipeline` pending `/code-review` + merge — **the branch no longer exists**. The recovery left three commits on a single branch, with `b05302d` ("baseline commit of full project tree") already containing every F6 code item. So there was no diff and no merge; the review was re-scoped to the two deliverables themselves.
