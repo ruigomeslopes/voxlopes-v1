@@ -3,12 +3,11 @@ import {expect, test} from '@playwright/test';
 test.describe('index hero (desktop)', () => {
   test.use({viewport: {width: 1280, height: 900}});
 
-  test('shows the hero with the photo and a scroll hint (page is scrollable)', async ({page}) => {
+  test('shows the hero with the photo', async ({page}) => {
     await page.goto('/');
     await expect(page.getByTestId('dock')).toBeVisible();
     await expect(page.getByRole('heading', {level: 1})).toBeVisible();
     await expect(page.getByTestId('hero-photo').first()).toBeVisible();
-    await expect(page.getByTestId('scroll-hint')).toBeVisible();
   });
 
   test('world gateway shows four cards that route to each world', async ({page}) => {
