@@ -54,7 +54,14 @@ export function useDockState(heroSentinelId: string): DockState {
           heroVisible = computeHeroVisible(window.scrollY, sentinelIntersecting);
           apply(null);
         },
-        {threshold: 0}
+        // The sentinel sits at the hero section's own bottom edge, which on a
+        // min-h-screen hero is ~one viewport height away — with the default
+        // (unshrunk) root, `threshold: 0` wouldn't fire until the user
+        // scrolled almost that entire distance, so the bottom dock kept
+        // trailing the user well past the visible section boundary. Shrinking
+        // the root to its bottom 15% makes the sentinel "leave" after a much
+        // shorter, deliberate scroll instead of nearly a full screen.
+        {threshold: 0, rootMargin: '-85% 0px 0px 0px'}
       );
       observer.observe(sentinel);
     } else {
