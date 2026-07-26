@@ -3,9 +3,13 @@
     "backToTop": "Back to top"
   },
   "HomePage": {
-    "label": "Rui Lopes",
-    "headline": "Reflections on a <em>Culturated</em> Life.",
-    "narrative": "I'm driven by capturing the brightest moments and putting them into words. This is where you can <pubs>read all about it</pubs>. From <books>books</books> to the astonishing <games>video game world</games>, through my <travel>traveling experiences</travel> and my <football>views on football</football>.",
+    "kicker": "Storyteller | Life enthusiast",
+    "headline": "Rui <em>Lopes</em>",
+    "narrative": {
+      "p1": "I'm a mosaic of all my passions. This is where I write about them, unfiltered — and about everything that makes me feel alive.",
+      "p2": "I lose myself in the pages of a book, get swept into the wonders of video games, celebrate a last-minute goal, and pack my bags every chance I get.",
+      "p3": "Running through it all, a love for writing. Writing is the most honest way I have of translating what I feel, and of finding, in every passion, a story worth telling."
+    },
     "photoAlt": "Rui Lopes at the Emirates stadium",
     "scrollHint": "Scroll down",
     "gatewayKicker": "Explore",

@@ -11,20 +11,6 @@ test.describe('index hero (desktop)', () => {
     await expect(page.getByTestId('scroll-hint')).toBeVisible();
   });
 
-  test('premium link "livros" navigates to /livros', async ({page}) => {
-    await page.goto('/');
-    await expect(page.getByTestId('dock')).toBeVisible();
-    await page.getByRole('link', {name: 'livros', exact: true}).click();
-    await expect(page).toHaveURL(/\/livros$/);
-  });
-
-  test('premium link navigates to the localized EN pathname', async ({page}) => {
-    await page.goto('/en');
-    await expect(page.getByTestId('dock')).toBeVisible();
-    await page.getByRole('link', {name: 'books', exact: true}).click();
-    await expect(page).toHaveURL(/\/en\/books$/);
-  });
-
   test('world gateway shows four cards that route to each world', async ({page}) => {
     await page.goto('/');
     const cards = page.getByTestId('world-card');
