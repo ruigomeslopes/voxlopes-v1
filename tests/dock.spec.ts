@@ -1,8 +1,23 @@
-import {expect, test} from '@playwright/test';
+import {expect, test, type Page} from '@playwright/test';
 
 const DESKTOP = {width: 1280, height: 900};
 const TABLET = {width: 834, height: 1112};
 const MOBILE = {width: 375, height: 720};
+
+/** Resolves a CSS custom property to the browser's normalised `rgb(...)`
+ * colour string, read live from `document.documentElement` — never
+ * hardcode a hex value here, it would drift the moment the token changes. */
+async function resolveVarColor(page: Page, varName: string): Promise<string> {
+  return page.evaluate((name) => {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const probe = document.createElement('div');
+    probe.style.color = raw;
+    document.body.appendChild(probe);
+    const rgb = getComputedStyle(probe).color;
+    probe.remove();
+    return rgb;
+  }, varName);
+}
 
 test.describe('Dock — desktop', () => {
   test.use({viewport: DESKTOP});
@@ -155,5 +170,54 @@ test.describe('Dock — thematic pages (desktop)', () => {
     // Scroll back up → visible again
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(dock).toHaveCSS('opacity', '1');
+  });
+});
+
+// ─── Per-world Dock icon colour ──────────────────────────────────────────────
+// World items (football/books/travel/games) tint with their world's accent on
+// hover; the icon of the world whose page you're on stays tinted persistently.
+// Non-world items never tint. See CATEGORY_META (`src/sanity/category.ts`).
+
+test.describe('Dock — per-world icon colour', () => {
+  test.use({viewport: DESKTOP});
+
+  test('the active world page shows its Dock icon in the world accent colour', async ({page}) => {
+    await page.goto('/livros');
+    const icon = page.getByTestId('dock').getByRole('link', {name: 'Livros'}).locator('svg');
+    const expected = await resolveVarColor(page, '--accent-livros');
+    await expect(icon).toHaveCSS('color', expected);
+  });
+
+  test('a non-world page shows every Dock icon in the neutral colour', async ({page}) => {
+    await page.goto('/cv');
+    const dock = page.getByTestId('dock');
+    const expectedNeutral = await resolveVarColor(page, '--text-muted');
+    await expect(dock.getByRole('link', {name: 'Livros'}).locator('svg')).toHaveCSS(
+      'color',
+      expectedNeutral
+    );
+    await expect(dock.getByRole('link', {name: 'Início'}).locator('svg')).toHaveCSS(
+      'color',
+      expectedNeutral
+    );
+  });
+
+  test('hovering a world icon on a non-world page tints it; un-hovering reverts it', async ({
+    page
+  }) => {
+    await page.goto('/cv');
+    const booksLink = page.getByTestId('dock').getByRole('link', {name: 'Livros'});
+    const icon = booksLink.locator('svg');
+    const expectedAccent = await resolveVarColor(page, '--accent-livros');
+    const expectedNeutral = await resolveVarColor(page, '--text-muted');
+
+    await expect(icon).toHaveCSS('color', expectedNeutral);
+
+    const box = (await booksLink.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(icon).toHaveCSS('color', expectedAccent);
+
+    await page.mouse.move(0, 0);
+    await expect(icon).toHaveCSS('color', expectedNeutral);
   });
 });

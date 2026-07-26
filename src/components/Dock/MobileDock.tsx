@@ -4,8 +4,10 @@ import {useEffect, useRef, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
 import {useTranslations} from 'next-intl';
 import {Menu, X} from 'lucide-react';
-import {Link} from '@/i18n/navigation';
+import {Link, usePathname} from '@/i18n/navigation';
 import {DOCK_ITEMS, type DockAction, type DockItem} from './dock-items';
+import {activeCategoryFromPathname, dockIconPresentation} from './dock-icon-style';
+import type {Category} from '@/sanity/category';
 
 type Props = {
   variant: 'hero' | 'fab';
@@ -16,14 +18,23 @@ type Props = {
 function ItemControl({
   item,
   label,
+  activeCategory,
   onAction
 }: {
   item: DockItem;
   label: string;
+  activeCategory: Category | undefined;
   onAction: (action: DockAction, trigger: HTMLElement) => void;
 }) {
   const Icon = item.icon;
-  const icon = <Icon className="size-6 text-text-muted" aria-hidden />;
+  const {className, style} = dockIconPresentation(item, activeCategory);
+  const icon = (
+    <Icon
+      className={['size-6', 'transition-colors', className].filter(Boolean).join(' ')}
+      style={style}
+      aria-hidden
+    />
+  );
   const cls =
     'flex size-11 items-center justify-center rounded-full border border-border bg-surface/80 shadow-md backdrop-blur-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
   return item.href ? (
@@ -48,6 +59,8 @@ export function MobileDock({variant, reduced, onAction}: Props) {
   const [open, setOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const fabRef = useRef<HTMLButtonElement>(null);
+  const pathname = usePathname();
+  const activeCategory = activeCategoryFromPathname(pathname);
 
   useEffect(() => {
     if (!open) return;
@@ -83,6 +96,7 @@ export function MobileDock({variant, reduced, onAction}: Props) {
             key={item.id}
             item={item}
             label={t(item.labelKey)}
+            activeCategory={activeCategory}
             onAction={onAction}
           />
         ))}
@@ -113,6 +127,7 @@ export function MobileDock({variant, reduced, onAction}: Props) {
                 key={item.id}
                 item={item}
                 label={t(item.labelKey)}
+                activeCategory={activeCategory}
                 onAction={(a, trigger) => {
                   onAction(a, trigger);
                   setOpen(false);

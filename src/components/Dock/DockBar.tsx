@@ -2,8 +2,9 @@
 
 import {motion, useMotionValue} from 'motion/react';
 import {useTranslations} from 'next-intl';
-import {Link} from '@/i18n/navigation';
+import {Link, usePathname} from '@/i18n/navigation';
 import {DOCK_ITEMS, type DockAction} from './dock-items';
+import {activeCategoryFromPathname, dockIconPresentation} from './dock-icon-style';
 import {MagnifyItem} from './MagnifyItem';
 
 type Props = {
@@ -20,6 +21,8 @@ export function DockBar({variant, hidden, reduced, onAction}: Props) {
   const t = useTranslations('Dock');
   const mouseX = useMotionValue(Number.POSITIVE_INFINITY);
   const hero = variant === 'hero';
+  const pathname = usePathname();
+  const activeCategory = activeCategoryFromPathname(pathname);
 
   return (
     <motion.nav
@@ -43,9 +46,11 @@ export function DockBar({variant, hidden, reduced, onAction}: Props) {
     >
       {DOCK_ITEMS.map((item) => {
         const Icon = item.icon;
+        const {className, style} = dockIconPresentation(item, activeCategory);
         const icon = (
           <Icon
-            className="size-6 text-text-muted transition-colors hover:text-text"
+            className={['size-6', 'transition-colors', className].filter(Boolean).join(' ')}
+            style={style}
             aria-hidden
           />
         );
