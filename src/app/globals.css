@@ -1,5 +1,12 @@
 @import 'tailwindcss';
 @plugin "@tailwindcss/typography";
+/* Tailwind's zero-config content scanner walks every non-ignored file in the
+   project, including prose docs. `docs/superpowers/specs/*.md` sometimes
+   quotes example utility strings like `text-[var(--accent-{world})]` inside
+   code spans as *illustrative* syntax, not real classes — the literal `{world}`
+   placeholder isn't valid CSS and breaks the build when the scanner treats it
+   as a candidate. Docs are never a real utility source, so exclude them. */
+@source not "../../docs";
 
 /* ---------- Lúmen (light) — mode-aware, dark accents for light ground ---------- */
 :root {
