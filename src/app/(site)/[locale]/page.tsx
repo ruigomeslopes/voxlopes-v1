@@ -5,7 +5,6 @@ import {buildMetadata} from '@/lib/seo';
 import {SITE_TITLE, SITE_DESCRIPTION, toLocale} from '@/lib/site';
 import {Hero} from '@/components/Home/Hero';
 import {HeroPhoto} from '@/components/Home/HeroPhoto';
-import {ScrollAffordance} from '@/components/Home/ScrollAffordance';
 import {WorldGateway} from '@/components/Home/WorldGateway';
 
 type Props = {params: Promise<{locale: string}>};
@@ -30,7 +29,6 @@ export default function HomePage({params}: Props) {
         <HeroPhoto />
       </section>
       <WorldGateway />
-      <ScrollAffordance />
     </>
   );
 }
