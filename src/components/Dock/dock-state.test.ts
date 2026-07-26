@@ -1,5 +1,5 @@
 import {describe, expect, test} from 'vitest';
-import {nextHidden, selectMode} from './dock-state';
+import {computeHeroVisible, nextHidden, selectMode} from './dock-state';
 
 describe('selectMode', () => {
   test('desktop hero', () => expect(selectMode(1280, true)).toBe('desktop-hero'));
@@ -23,4 +23,15 @@ describe('nextHidden', () => {
     expect(nextHidden('mobile-hero', 'down')).toBe(false));
   test('fab never hides', () =>
     expect(nextHidden('mobile-fab', 'down')).toBe(false));
+});
+
+describe('computeHeroVisible', () => {
+  test('at top, sentinel not intersecting → still hero (tall-hero-below-fold bug)', () =>
+    expect(computeHeroVisible(0, false)).toBe(true));
+  test('at top, sentinel intersecting → hero', () =>
+    expect(computeHeroVisible(0, true)).toBe(true));
+  test('scrolled past, sentinel not intersecting → bar', () =>
+    expect(computeHeroVisible(1200, false)).toBe(false));
+  test('scrolled but sentinel still intersecting (unusually tall hero) → hero', () =>
+    expect(computeHeroVisible(1200, true)).toBe(true));
 });

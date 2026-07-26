@@ -20,3 +20,11 @@ export function nextHidden(mode: DockMode, dir: ScrollDir): boolean {
   if (mode !== 'desktop-bar') return false;
   return dir === 'down';
 }
+
+/** True at/near the top of the page regardless of the sentinel's own geometry
+ *  (a tall hero can push the sentinel below the fold at scrollY=0 on short
+ *  viewports); the sentinel only takes over once the user has actually
+ *  started scrolling, to detect the scrolled-past transition. */
+export function computeHeroVisible(scrollY: number, sentinelIntersecting: boolean): boolean {
+  return scrollY <= 0 || sentinelIntersecting;
+}
