@@ -7,6 +7,9 @@ All notable changes to voxlopes. Format: [Keep a Changelog](https://keepachangel
 ### Changed
 - Home hero copy replaced (kicker/name-headline/3 paragraphs, `HomePage.kicker`/`headline`/`narrative.{p1,p2,p3}` in `messages/pt.json`+`en.json`) and inline "premium links" dropped (`PremiumLink` + `.premium-link` CSS removed) — navigation to each world already lives in the `WorldGateway` cards below. Hero photo goes from full-bleed to a framed `aspect-square` card wrapped in `<Spotlight>` (accent halo), centred against the text block instead of the viewport; same treatment on the mobile photo section. Dock world icons (livros/futebol/videojogos/viagens) now tint with their accent colour on hover, and the current page's world stays tinted persistently — non-world icons stay neutral (`src/components/Dock/dock-icon-style.ts`, shared by `DockBar`/`MobileDock`).
 
+### Removed
+- The decorative `ScrollAffordance` down-scroll arrow on the index page (`pointer-events-none`, no behaviour) — read as dead UI once it sat above the `WorldGateway` heading. Component, its pure state logic + unit test, the dead `HomePage.scrollHint` i18n key, and the E2E assertion all removed together.
+
 ### Fixed
 - Dock hover-magnify max icon size reduced (76px→62px, `MagnifyItem.tsx`) — felt too large.
 - Dock scroll hand-off: the hero-sentinel `IntersectionObserver` used the default root, so on a `min-h-screen` hero the bottom dock stayed in "hero" mode until almost a full viewport-height of scrolling, trailing well past the visible section boundary. Shrunk the observed root to its bottom 15% (`rootMargin` in `useDockState.ts`) so it hands off to the top bar after a short, deliberate scroll instead.
