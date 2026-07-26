@@ -10,7 +10,10 @@ const NEUTRAL_HOVER = 'hover:text-text';
  * (`@/i18n/navigation`), so it matches `CATEGORY_META[c].segment` directly
  * regardless of the active locale. */
 export function activeCategoryFromPathname(pathname: string): Category | undefined {
-  return CATEGORIES.find((c) => pathname.startsWith(`/${CATEGORY_META[c].segment}`));
+  return CATEGORIES.find((c) => {
+    const base = `/${CATEGORY_META[c].segment}`;
+    return pathname === base || pathname.startsWith(`${base}/`);
+  });
 }
 
 /** Icon colour presentation for one Dock item, shared by `DockBar` and

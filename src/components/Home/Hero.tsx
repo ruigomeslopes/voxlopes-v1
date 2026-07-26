@@ -7,18 +7,18 @@ export function Hero() {
   const t = useTranslations('HomePage');
 
   return (
-    <section className="relative flex min-h-screen flex-col md:flex-row md:items-center md:pb-32">
+    <section className="relative flex min-h-screen flex-col md:flex-row md:items-center md:pb-40">
       <div className="grain pointer-events-none absolute inset-0 opacity-40" aria-hidden />
       {/* Left: narrative */}
       <div className="flex w-full flex-col justify-end pl-6 pr-20 py-16 md:w-1/2 md:justify-center md:px-16">
         <div className="max-w-xl">
-          <p className="mb-4 font-display text-sm uppercase tracking-[0.2em] text-text-muted">
+          <p className="mb-3 font-display text-sm uppercase tracking-[0.2em] text-text-muted">
             {t('kicker')}
           </p>
-          <h1 className="mb-8 font-display text-4xl leading-tight text-text md:text-6xl">
+          <h1 className="mb-6 font-display text-4xl leading-tight text-text md:text-6xl">
             {t.rich('headline', {em: (chunks) => <em className="text-accent italic">{chunks}</em>})}
           </h1>
-          <div className="space-y-4 text-lg leading-relaxed text-text-muted">
+          <div className="space-y-3 text-lg leading-relaxed text-text-muted">
             <p>{t('narrative.p1')}</p>
             <p>{t('narrative.p2')}</p>
             <p>{t('narrative.p3')}</p>
