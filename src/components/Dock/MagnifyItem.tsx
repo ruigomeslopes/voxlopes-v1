@@ -9,7 +9,7 @@ import {
 } from 'motion/react';
 
 const BASE = 48;
-const MAX = 76;
+const MAX = 62;
 const RANGE = 140;
 
 type Props = {
