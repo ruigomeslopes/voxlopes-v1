@@ -3,8 +3,8 @@
 > Read this first in every session. Keep it short — state, not history (history lives in DEVLOG.md).
 
 **Updated:** 2026-07-26
-**Phase:** **F7 COMPLETE**. **F6 CODE COMPLETE**; remaining F6 = Diogo's Vercel/Sanity deploy config + Lighthouse-on-preview. **Hero copy/photo + Dock world-colour refresh built and gate-verified on `feat/hero-dock-refresh` — awaiting Rui seeing it live before merge.**
-**Branch:** `feat/hero-dock-refresh` (off `main`; not yet merged — see below). `main` stays as previously described once this lands.
+**Phase:** **F7 COMPLETE**. **F6 CODE COMPLETE**; remaining F6 = Diogo's Vercel/Sanity deploy config + Lighthouse-on-preview. **Hero copy/photo + Dock world-colour refresh SHIPPED and merged to `main`, reviewed live by Rui, plus 3 same-day follow-up fixes (dock hover size, dock scroll hand-off, removed the dead scroll-hint arrow) — landing page is settled for now.**
+**Branch:** `main`.
 
 ## Where we are
 
@@ -101,6 +101,10 @@ F1 done: Next 16 app (TS, Tailwind 4, Turbopack), next-intl (PT default unprefix
 **Third follow-up shipped same-day (`fix/remove-scroll-hint-arrow`, merged):** the old `ScrollAffordance` down-arrow hint (fixed bottom-centre, purely decorative, `pointer-events-none`) now sat awkwardly right above the new `WorldGateway` heading — Rui found it ugly and pointless (he doesn't yet know what the next section should be, but knows the arrow isn't it). Deleted the component + its pure logic + unit test + dead `scrollHint` i18n key + the E2E assertion — nothing else referenced it. The Dock's own scroll-hide/scroll-to-top-bar behaviour (previous fix) is untouched and still verified working.
 
 **Deliberately deferred (Rui's call): making the Dock appear instantly on page load.** Even on a warm production build measured locally, the Dock took ~0.8-1.3s to appear after the hero text/photo (it's 100% client-rendered — literally absent from the server HTML until React hydrates and measures the viewport). A full fix (CSS-only responsive Dock, no JS needed to decide the very first paint) would touch `Dock.tsx`/`DockBar.tsx`/`MobileDock.tsx`/`useDockState.ts` again and require rewriting most of `tests/dock.spec.ts`'s single-element assumptions (rendering both mobile+desktop markup simultaneously, toggled by CSS, breaks `getByTestId('dock')` uniqueness). Rui chose to accept this for now and re-measure once live on Vercel (CDN/edge likely improves the local number materially) rather than do the bigger, riskier rearchitecture immediately.
+
+**Landing page confirmed settled (2026-07-26 close): 2 real content sections** — verified live via the DOM, not assumed: Hero (name/kicker/3 paragraphs/photo — the mobile-only duplicate photo section doesn't count as a separate section, it's the same hero photo repositioned for small screens) + `WorldGateway` ("Quatro mundos, uma só voz", the 4 world cards). Footer below that is global chrome, not a page section. Rui confirmed this matches his own read of the page.
+
+**Next session's actual next step:** Rui wants to keep exploring **new fonts, a non-pure background colour (not full black/white), and a new hero photo** — all deferred, no urgency, revisit whenever he's ready (see "5) mudar cor de fundo" / "2) mudar tipo de letra" answers earlier this session for exactly which tokens/files each touches — trivial changes, not restructuring). **The real open design conversation for next time:** what should genuinely follow the Hero — is `WorldGateway` staying as-is, or does Rui want to rethink that second section entirely? He was explicit he hasn't decided yet and wants to brainstorm it fresh next session, not have it invented for him.
 
 **Backlog surfaced this session (not yet actioned):**
 - **Reinstall the `superpowers` plugin.** Lost in the iCloud-recovery local-config wipe (only `claude-plugins-official` marketplace remains registered) — plugin installs are local machine state, not tracked in the repo, same class of loss as the GitHub remote. Rui needs to supply the marketplace source he used previously (e.g. a GitHub repo) to `/plugin marketplace add`. Work proceeded without it this session (same rigor, orchestrated directly via the `Agent` tool) — not a blocker, just a gap to close.
