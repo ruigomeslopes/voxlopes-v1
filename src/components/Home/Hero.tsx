@@ -7,7 +7,7 @@ export function Hero() {
   const t = useTranslations('HomePage');
 
   return (
-    <section className="relative flex min-h-screen flex-col md:flex-row">
+    <section className="relative flex min-h-screen flex-col md:flex-row md:items-center md:pb-32">
       <div className="grain pointer-events-none absolute inset-0 opacity-40" aria-hidden />
       {/* Left: narrative */}
       <div className="flex w-full flex-col justify-end px-6 py-16 md:w-1/2 md:justify-center md:px-16">
@@ -27,8 +27,7 @@ export function Hero() {
       </div>
 
       {/* Right: photo (md+ only; on mobile it moves to MobilePhotoSection) */}
-      <div className="relative hidden md:block md:w-1/2">
-        <div className="pointer-events-none absolute inset-0 z-10 shadow-[inset_0_0_120px_-40px_var(--accent)]" aria-hidden />
+      <div className="hidden w-full md:block md:w-1/2 md:px-16">
         <HeroPhoto />
       </div>
 
