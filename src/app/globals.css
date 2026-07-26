@@ -1,5 +1,12 @@
 @import 'tailwindcss';
 @plugin "@tailwindcss/typography";
+/* Tailwind's zero-config content scanner walks every non-ignored file in the
+   project, including prose docs. `docs/superpowers/specs/*.md` sometimes
+   quotes example utility strings like `text-[var(--accent-{world})]` inside
+   code spans as *illustrative* syntax, not real classes — the literal `{world}`
+   placeholder isn't valid CSS and breaks the build when the scanner treats it
+   as a candidate. Docs are never a real utility source, so exclude them. */
+@source not "../../docs";
 
 /* ---------- Lúmen (light) — mode-aware, dark accents for light ground ---------- */
 :root {
@@ -136,31 +143,6 @@ body {
 
 /* ---------- index hero ---------- */
 
-/* Semantic inline links: underline expands right→left on hover/focus. */
-.premium-link {
-  position: relative;
-  color: var(--accent);
-  font-weight: 600;
-  text-decoration: none;
-}
-.premium-link::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -2px;
-  width: 100%;
-  height: 2px;
-  background-color: var(--accent);
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.3s ease-out;
-}
-.premium-link:hover::after,
-.premium-link:focus-visible::after {
-  transform: scaleX(1);
-  transform-origin: left;
-}
-
 @keyframes occasional-bounce {
   0%, 85%, 100% { transform: translateY(0); }
   90% { transform: translateY(8px); }
@@ -171,10 +153,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .premium-link::after {
-    transition: none;
-    transform: scaleX(1); /* static underline instead of animating */
-  }
   .occasional-bounce {
     animation: none;
   }

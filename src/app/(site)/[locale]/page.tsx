@@ -26,7 +26,7 @@ export default function HomePage({params}: Props) {
     <>
       <Hero />
       {/* Mobile only: the hero drops the photo, so it appears as the next section. */}
-      <section data-testid="mobile-photo" className="relative h-[70vh] w-full md:hidden">
+      <section data-testid="mobile-photo" className="flex justify-center px-6 py-12 md:hidden">
         <HeroPhoto />
       </section>
       <WorldGateway />

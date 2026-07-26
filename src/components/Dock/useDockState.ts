@@ -1,7 +1,13 @@
 'use client';
 
 import {useEffect, useState} from 'react';
-import {selectMode, nextHidden, type DockMode, type ScrollDir} from './dock-state';
+import {
+  computeHeroVisible,
+  selectMode,
+  nextHidden,
+  type DockMode,
+  type ScrollDir
+} from './dock-state';
 
 type DockState = {
   /** `undefined` until measured on the client — the Dock renders null meanwhile. */
@@ -22,6 +28,10 @@ export function useDockState(heroSentinelId: string): DockState {
 
   useEffect(() => {
     let width = window.innerWidth;
+    // Last known raw IntersectionObserver state for the sentinel; combined with
+    // scrollY via computeHeroVisible() to get the actual heroVisible value.
+    // Assume intersecting until the observer's first callback fires.
+    let sentinelIntersecting = true;
     let heroVisible = true;
     let lastY = window.scrollY;
 
@@ -40,7 +50,8 @@ export function useDockState(heroSentinelId: string): DockState {
     if (sentinel) {
       observer = new IntersectionObserver(
         ([entry]) => {
-          heroVisible = entry.isIntersecting;
+          sentinelIntersecting = entry.isIntersecting;
+          heroVisible = computeHeroVisible(window.scrollY, sentinelIntersecting);
           apply(null);
         },
         {threshold: 0}
@@ -59,6 +70,11 @@ export function useDockState(heroSentinelId: string): DockState {
       const y = window.scrollY;
       const dir: ScrollDir = y > lastY ? 'down' : 'up';
       lastY = y;
+      // Recompute against the current scroll position: the observer only
+      // fires on intersection changes, so without this a fast scroll back to
+      // the very top would keep whatever heroVisible the sentinel last
+      // reported instead of snapping back to hero via the scrollY<=0 rule.
+      if (sentinel) heroVisible = computeHeroVisible(y, sentinelIntersecting);
       apply(dir);
     };
 

@@ -3,9 +3,13 @@
     "backToTop": "Voltar ao topo"
   },
   "HomePage": {
-    "label": "Rui Lopes",
-    "headline": "Reflexões sobre uma vida <em>culturada</em>.",
-    "narrative": "Movo-me por capturar os momentos mais luminosos e transformá-los em palavras. É aqui que podes <pubs>ler tudo sobre eles</pubs>. Dos <books>livros</books> ao deslumbrante <games>mundo dos videojogos</games>, passando pelas minhas <travel>experiências de viagem</travel> e pelas minhas <football>opiniões sobre futebol</football>.",
+    "kicker": "Contador de histórias | Entusiasta da vida",
+    "headline": "Rui <em>Lopes</em>",
+    "narrative": {
+      "p1": "Sou um mosaico de todas as minhas paixões. Este espaço é onde escrevo sobre elas, sem filtros — e sobre tudo o que me faz sentir vivo.",
+      "p2": "Mergulho nas páginas de um livro, perco-me nos fantásticos mundos dos videojogos, celebro um golo no último minuto e faço as malas sempre que posso.",
+      "p3": "Transversal a tudo isto, o amor pela escrita. Escrever é a forma mais honesta que tenho de traduzir o que sinto e de encontrar, em cada paixão, uma história para contar."
+    },
     "photoAlt": "Rui Lopes no estádio Emirates",
     "scrollHint": "Descer",
     "gatewayKicker": "Explora",
