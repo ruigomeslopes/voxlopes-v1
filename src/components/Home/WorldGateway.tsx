@@ -23,7 +23,9 @@ export async function WorldGateway() {
   return (
     <section className="mx-auto max-w-6xl px-6 py-20" data-testid="world-gateway">
       <div className="mx-auto mb-14 max-w-6xl px-6 text-center">
-        <h2 className="font-display text-3xl text-text md:text-4xl">{t('gatewayTitle')}</h2>
+        <h2 className="font-display text-3xl text-text md:text-4xl">
+          {t.rich('gatewayTitle', {hl: (chunks) => <span className="text-accent">{chunks}</span>})}
+        </h2>
       </div>
       <div className="mx-auto flex max-w-6xl flex-col gap-10 px-6">
         {WORLD_ORDER.map((world, i) => {
@@ -62,12 +64,6 @@ export async function WorldGateway() {
 
           const phraseHalf = (
             <div className="px-4 py-8 md:px-10">
-              <p
-                className="mb-3 font-mono-hud text-xs uppercase tracking-[0.2em]"
-                style={{color: 'var(--card-accent)'}}
-              >
-                {tDock(meta.labelKey)}
-              </p>
               <p className="font-display text-2xl italic leading-snug text-[var(--card-accent)] md:text-3xl">
                 {t(`worldPhrase.${world}`)}
               </p>
