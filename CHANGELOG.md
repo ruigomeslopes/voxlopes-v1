@@ -4,6 +4,15 @@ All notable changes to voxlopes. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Added
+- New Sanity singleton `homeGateway` (`src/sanity/schema/homeGateway.ts`) — 4 optional photos (one per world), locale-neutral, a fixed-`documentId` true singleton (Studio: Pages → "Página Inicial · Fotos"), backing the new home-gateway photo rows below. `HOME_GATEWAY_QUERY` in `src/sanity/queries.ts`.
+
+### Changed
+- Home gateway rebuilt: the 4-card `WorldGateway` grid is now 4 alternating photo/phrase rows (one per world, `src/components/Home/WorldGateway.tsx`), each a single click target routing to its thematic page. Photo half uses each world's `homeGateway` photo when set, falling back to an accent-glow card (mirrors `ArticleHero`'s cover-less pattern) when not — true today for all 4, no photos uploaded yet. Phrase half is a new personal, accent-tinted line per world (`HomePage.worldPhrase.*`, placeholder copy pending Rui's real words). Dropped the `gatewayKicker` ("Explora") line above the heading.
+
+### Removed
+- Dead duplicate `src/sanity/queries 2.ts` — an editor-conflict artifact from the post-iCloud-recovery baseline commit (same root cause as the earlier `check.mjs` cleanup), zero imports referenced it.
+
 ### Changed
 - Home hero copy replaced (kicker/name-headline/3 paragraphs, `HomePage.kicker`/`headline`/`narrative.{p1,p2,p3}` in `messages/pt.json`+`en.json`) and inline "premium links" dropped (`PremiumLink` + `.premium-link` CSS removed) — navigation to each world already lives in the `WorldGateway` cards below. Hero photo goes from full-bleed to a framed `aspect-square` card wrapped in `<Spotlight>` (accent halo), centred against the text block instead of the viewport; same treatment on the mobile photo section. Dock world icons (livros/futebol/videojogos/viagens) now tint with their accent colour on hover, and the current page's world stays tinted persistently — non-world icons stay neutral (`src/components/Dock/dock-icon-style.ts`, shared by `DockBar`/`MobileDock`).
 
