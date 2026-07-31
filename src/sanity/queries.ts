@@ -171,3 +171,13 @@ export const SITEMAP_ARTICLES = defineQuery(`
     "slug": slug.current, category, language, _updatedAt
   }
 `);
+
+// The home gateway's 4 world photos (locale-neutral, at most one document).
+export const HOME_GATEWAY_QUERY = defineQuery(`
+  *[_type == "homeGateway"][0]{
+    futebolPhoto{..., "lqip": asset->metadata.lqip},
+    livrosPhoto{..., "lqip": asset->metadata.lqip},
+    videojogosPhoto{..., "lqip": asset->metadata.lqip},
+    viagensPhoto{..., "lqip": asset->metadata.lqip}
+  }
+`);
