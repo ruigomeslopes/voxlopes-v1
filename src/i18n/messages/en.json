@@ -11,13 +11,18 @@
       "p3": "Running through it all, a love for writing. Writing is the most honest way I have of translating what I feel, and of finding, in every passion, a story worth telling."
     },
     "photoAlt": "Rui Lopes at the Emirates stadium",
-    "gatewayKicker": "Explore",
     "gatewayTitle": "Four worlds, one voice",
     "cardBlurb": {
       "futebol": "Stand chronicles and Champions League nights.",
       "livros": "Reads, highlights and a shelf that never stops.",
       "videojogos": "Campaigns, platinums and the endless backlog.",
       "viagens": "Maps, stamps and the next destinations."
+    },
+    "worldPhrase": {
+      "futebol": "Football reminds me that sometimes you just have to believe.",
+      "livros": "A book teaches me patience — and the hunger to know more.",
+      "videojogos": "A game teaches me to keep trying until the last attempt.",
+      "viagens": "A trip teaches me to marvel at what I haven't seen yet."
     }
   },
   "Dock": {

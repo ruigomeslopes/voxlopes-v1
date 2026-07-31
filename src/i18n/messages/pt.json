@@ -11,13 +11,18 @@
       "p3": "Transversal a tudo isto, o amor pela escrita. Escrever é a forma mais honesta que tenho de traduzir o que sinto e de encontrar, em cada paixão, uma história para contar."
     },
     "photoAlt": "Rui Lopes no estádio Emirates",
-    "gatewayKicker": "Explora",
     "gatewayTitle": "Quatro mundos, uma só voz",
     "cardBlurb": {
       "futebol": "Crónicas de bancada e noites de Liga dos Campeões.",
       "livros": "Leituras, sublinhados e a estante que nunca pára.",
       "videojogos": "Campanhas, platinas e o backlog interminável.",
       "viagens": "Mapas, carimbos e os próximos destinos."
+    },
+    "worldPhrase": {
+      "futebol": "O futebol lembra-me que, de vez em quando, só é preciso acreditar.",
+      "livros": "Um livro ensina-me a ter paciência — e a vontade de saber mais.",
+      "videojogos": "Um jogo ensina-me a persistir até à última tentativa.",
+      "viagens": "Uma viagem ensina-me a espantar-me com o que ainda não vi."
     }
   },
   "Dock": {
