@@ -37,20 +37,6 @@ export const DOCK_ITEMS: DockItem[] = [
   {id: 'cv', icon: FileText, labelKey: 'cv', href: '/cv'},
   {id: 'publications', icon: PenLine, labelKey: 'publications', href: '/publicacoes'},
   {
-    id: 'football',
-    icon: Volleyball,
-    labelKey: 'football',
-    href: '/futebol',
-    category: categoryForLabelKey('football')
-  },
-  {
-    id: 'travel',
-    icon: Plane,
-    labelKey: 'travel',
-    href: '/viagens',
-    category: categoryForLabelKey('travel')
-  },
-  {
     id: 'books',
     icon: BookOpen,
     labelKey: 'books',
@@ -63,6 +49,20 @@ export const DOCK_ITEMS: DockItem[] = [
     labelKey: 'games',
     href: '/videojogos',
     category: categoryForLabelKey('games')
+  },
+  {
+    id: 'football',
+    icon: Volleyball,
+    labelKey: 'football',
+    href: '/futebol',
+    category: categoryForLabelKey('football')
+  },
+  {
+    id: 'travel',
+    icon: Plane,
+    labelKey: 'travel',
+    href: '/viagens',
+    category: categoryForLabelKey('travel')
   },
   {id: 'settings', icon: Settings, labelKey: 'settings', action: 'settings'},
   {id: 'contact', icon: Mail, labelKey: 'contact', action: 'contact'}

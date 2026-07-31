@@ -4,10 +4,7 @@ import {Link} from '@/i18n/navigation';
 import {sanityFetch} from '@/sanity/live';
 import {HOME_GATEWAY_QUERY} from '@/sanity/queries';
 import {urlFor} from '@/sanity/image';
-import {CATEGORY_META, type Category} from '@/sanity/category';
-
-// Fixed gateway order; derives accent + label from the single CATEGORY_META source.
-const WORLD_ORDER: Category[] = ['futebol', 'livros', 'videojogos', 'viagens'];
+import {CATEGORIES, CATEGORY_META, type Category} from '@/sanity/category';
 
 // sanityFetch's `data` has no codegen types in this project (see ArticlePage/LivrosPage
 // for the same `unknown`-cast convention) — impose a narrow local shape instead of `any`
@@ -28,7 +25,7 @@ export async function WorldGateway() {
         </h2>
       </div>
       <div className="mx-auto flex max-w-6xl flex-col gap-10 px-6">
-        {WORLD_ORDER.map((world, i) => {
+        {CATEGORIES.map((world, i) => {
           const meta = CATEGORY_META[world];
           const photo = gateway?.[`${world}Photo`];
           const photoFirst = i % 2 === 0;
