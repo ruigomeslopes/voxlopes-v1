@@ -7,7 +7,7 @@ export function Hero() {
   const t = useTranslations('HomePage');
 
   return (
-    <section className="relative flex min-h-screen flex-col md:flex-row md:items-center md:pb-40">
+    <section className="relative flex flex-col md:flex-row md:min-h-[92vh] md:items-center md:pb-40">
       <div className="grain pointer-events-none absolute inset-0 opacity-40" aria-hidden />
       {/* Left: narrative */}
       <div className="flex w-full flex-col justify-end pl-6 pr-20 py-16 md:w-1/2 md:justify-center md:px-16">
