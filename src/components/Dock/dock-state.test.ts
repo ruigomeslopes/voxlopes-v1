@@ -39,8 +39,10 @@ describe('computeHeroVisible', () => {
 describe('computeHeroBottomOffset', () => {
   test('normal case: content ends well above the viewport bottom', () =>
     expect(computeHeroBottomOffset(500, 900)).toBe(368));
-  test('clamp floor: content taller than viewport falls back to clearance', () =>
-    expect(computeHeroBottomOffset(1200, 900)).toBe(32));
-  test('boundary: raw computation lands exactly at the clearance value', () =>
-    expect(computeHeroBottomOffset(836, 900)).toBe(32));
+  test('clamp floor: content taller than viewport clamps to 0, not a fixed fallback', () =>
+    expect(computeHeroBottomOffset(1200, 900)).toBe(0));
+  test('boundary: raw computation lands exactly at 0', () =>
+    expect(computeHeroBottomOffset(868, 900)).toBe(0));
+  test('short viewport: raw gap slightly negative still clamps to 0, never overlapping', () =>
+    expect(computeHeroBottomOffset(577, 600)).toBe(0));
 });
