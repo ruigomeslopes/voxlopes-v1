@@ -11,7 +11,7 @@ import {ContactModal} from '@/components/Contact/ContactModal';
 export const HERO_SENTINEL_ID = 'hero-sentinel';
 
 export function Dock() {
-  const {mode, hidden} = useDockState(HERO_SENTINEL_ID);
+  const {mode, hidden, heroBottomOffset} = useDockState(HERO_SENTINEL_ID);
   // Read once on the client (Dock renders null on the server / first paint).
   const [reduced] = useState(
     () =>
@@ -32,9 +32,25 @@ export function Dock() {
   const dock = (() => {
     switch (mode) {
       case 'desktop-hero':
-        return <DockBar variant="hero" hidden={false} reduced={reduced} onAction={handleAction} />;
+        return (
+          <DockBar
+            variant="hero"
+            hidden={false}
+            reduced={reduced}
+            onAction={handleAction}
+            heroBottomOffset={heroBottomOffset}
+          />
+        );
       case 'desktop-bar':
-        return <DockBar variant="bar" hidden={hidden} reduced={reduced} onAction={handleAction} />;
+        return (
+          <DockBar
+            variant="bar"
+            hidden={hidden}
+            reduced={reduced}
+            onAction={handleAction}
+            heroBottomOffset={heroBottomOffset}
+          />
+        );
       case 'mobile-hero':
         return <MobileDock variant="hero" reduced={reduced} onAction={handleAction} />;
       case 'mobile-fab':

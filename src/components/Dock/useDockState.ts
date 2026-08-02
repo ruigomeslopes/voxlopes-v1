@@ -2,6 +2,7 @@
 
 import {useEffect, useState} from 'react';
 import {
+  computeHeroBottomOffset,
   computeHeroVisible,
   selectMode,
   nextHidden,
@@ -14,6 +15,11 @@ type DockState = {
   mode: DockMode | undefined;
   /** Auto hide/show for the desktop menu bar only. */
   hidden: boolean;
+  /** Pixel distance from the viewport bottom to just below the Hero's actual
+   *  content end, so the desktop-hero Dock can hug real content height
+   *  instead of a fixed viewport offset. `undefined` on pages with no hero
+   *  sentinel (thematic pages) — there's nothing meaningful to compute. */
+  heroBottomOffset: number | undefined;
 };
 
 /**
@@ -24,7 +30,11 @@ type DockState = {
  * - scroll direction → hides the scrolled desktop bar on the way down.
  */
 export function useDockState(heroSentinelId: string): DockState {
-  const [state, setState] = useState<DockState>({mode: undefined, hidden: false});
+  const [state, setState] = useState<DockState>({
+    mode: undefined,
+    hidden: false,
+    heroBottomOffset: undefined
+  });
 
   useEffect(() => {
     let width = window.innerWidth;
@@ -37,11 +47,15 @@ export function useDockState(heroSentinelId: string): DockState {
 
     const apply = (dir: ScrollDir | null) => {
       const mode = selectMode(width, heroVisible);
+      const heroBottomOffset = sentinel
+        ? computeHeroBottomOffset(sentinel.getBoundingClientRect().top, window.innerHeight)
+        : undefined;
       setState((prev) => ({
         mode,
         // On resize / hero changes keep the current hidden state (only meaningful
         // for the desktop bar); a scroll event supplies a fresh direction.
-        hidden: dir ? nextHidden(mode, dir) : prev.hidden && mode === 'desktop-bar'
+        hidden: dir ? nextHidden(mode, dir) : prev.hidden && mode === 'desktop-bar',
+        heroBottomOffset
       }));
     };
 

@@ -1,5 +1,5 @@
 import {describe, expect, test} from 'vitest';
-import {computeHeroVisible, nextHidden, selectMode} from './dock-state';
+import {computeHeroBottomOffset, computeHeroVisible, nextHidden, selectMode} from './dock-state';
 
 describe('selectMode', () => {
   test('desktop hero', () => expect(selectMode(1280, true)).toBe('desktop-hero'));
@@ -34,4 +34,13 @@ describe('computeHeroVisible', () => {
     expect(computeHeroVisible(1200, false)).toBe(false));
   test('scrolled but sentinel still intersecting (unusually tall hero) → hero', () =>
     expect(computeHeroVisible(1200, true)).toBe(true));
+});
+
+describe('computeHeroBottomOffset', () => {
+  test('normal case: content ends well above the viewport bottom', () =>
+    expect(computeHeroBottomOffset(500, 900)).toBe(368));
+  test('clamp floor: content taller than viewport falls back to clearance', () =>
+    expect(computeHeroBottomOffset(1200, 900)).toBe(32));
+  test('boundary: raw computation lands exactly at the clearance value', () =>
+    expect(computeHeroBottomOffset(836, 900)).toBe(32));
 });

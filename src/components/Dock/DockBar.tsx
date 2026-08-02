@@ -12,12 +12,13 @@ type Props = {
   hidden: boolean;
   reduced: boolean;
   onAction: (action: DockAction, trigger: HTMLElement) => void;
+  heroBottomOffset?: number;
 };
 
 const SURFACE =
   'flex items-end gap-1 rounded-3xl border border-border bg-surface/80 shadow-xl backdrop-blur-xl';
 
-export function DockBar({variant, hidden, reduced, onAction}: Props) {
+export function DockBar({variant, hidden, reduced, onAction, heroBottomOffset}: Props) {
   const t = useTranslations('Dock');
   const mouseX = useMotionValue(Number.POSITIVE_INFINITY);
   const hero = variant === 'hero';
@@ -38,6 +39,7 @@ export function DockBar({variant, hidden, reduced, onAction}: Props) {
           ? {duration: 0.15}
           : {type: 'spring', stiffness: 400, damping: 32}
       }
+      style={hero && heroBottomOffset != null ? {bottom: heroBottomOffset} : undefined}
       className={[
         'fixed left-1/2 z-50 -translate-x-1/2',
         SURFACE,

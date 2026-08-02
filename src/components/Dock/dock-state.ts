@@ -28,3 +28,20 @@ export function nextHidden(mode: DockMode, dir: ScrollDir): boolean {
 export function computeHeroVisible(scrollY: number, sentinelIntersecting: boolean): boolean {
   return scrollY <= 0 || sentinelIntersecting;
 }
+
+const HERO_DOCK_CLEARANCE = 32; // px — matches the pre-existing bottom-8 value
+
+/** Distance (px) from the viewport's bottom edge to just below the Hero's
+ *  actual content end, so the desktop-hero Dock can "hug" real content
+ *  height instead of always sitting a fixed distance from the viewport
+ *  bottom. Clamped to never go below the original bottom-8 spacing — if
+ *  Hero content is taller than the viewport (sentinelTop > viewportHeight),
+ *  this naturally falls back to that familiar default instead of computing
+ *  a negative/off-screen value. */
+export function computeHeroBottomOffset(
+  sentinelTop: number,
+  viewportHeight: number,
+  clearance: number = HERO_DOCK_CLEARANCE
+): number {
+  return Math.max(clearance, viewportHeight - sentinelTop - clearance);
+}
