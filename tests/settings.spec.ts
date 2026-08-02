@@ -66,10 +66,21 @@ test.describe('settings popover (desktop)', () => {
       s.style.height = '200vh';
       document.body.appendChild(s);
     });
-    // Scroll past the hero so the dock becomes the top bar (desktop-bar).
+    // Scroll past the hero so the dock becomes the top bar (desktop-bar), then
+    // scroll up slightly. The bar auto-hides on any scroll-down and shows on
+    // scroll-up (by design) — the final direction here must be 'up' so the
+    // dock is deterministically visible before we try to click it. A single
+    // straight jump happens to leave the bar hidden here: on a content-driven
+    // (not viewport-height-driven) Hero, the hero-sentinel is already out of
+    // view before any scrolling occurs, so the very first scroll event's
+    // 'down' direction is what the bar sees (and hides on) — there's no
+    // in-between moment where it's still in 'hero' mode (which never hides)
+    // to mask that first hide the way a taller, viewport-relative Hero used to.
+    await page.evaluate(() => window.scrollTo(0, 1400));
     await page.evaluate(() => window.scrollTo(0, 1200));
     const dock = page.getByTestId('dock');
     await expect(dock).toHaveAttribute('data-variant', 'bar');
+    await expect(dock).toHaveCSS('opacity', '1');
     const gear = page.getByRole('button', {name: 'Definições'});
     await gear.click();
     const popover = page.getByTestId('settings-popover');
