@@ -20,7 +20,7 @@ Recap of how we got here (full detail in `docs/DEVLOG.md`'s 2026-08-01 entry and
 
 1. **Desktop only.** The mobile hero Dock (`MobileDock.tsx`, `variant='hero'`, a vertical icon column centred on viewport height via `top-1/2 -translate-y-1/2`) is a fundamentally different layout — content-hugging wasn't discussed or prototyped for it, and its current behaviour has no known complaint. Out of scope; untouched.
 2. **Mechanism: dynamic `bottom` offset, not DOM restructuring.** `useDockState.ts` gains a new computed value, `heroBottomOffset` — the pixel distance from the viewport's bottom edge to just below the Hero's actual content end (measured via `#hero-sentinel`'s live `getBoundingClientRect().top`), recalculated on every scroll/resize tick alongside the existing `mode`/`hidden` computation (same update cycle, no new listeners). `DockBar.tsx` applies it as an inline `style={{bottom}}` when `variant === 'hero'` and the value is available, overriding (via normal CSS specificity — inline styles beat classes) the existing `bottom-8` Tailwind class, which stays as the pre-measurement/no-sentinel fallback.
-3. **Formula:** `heroBottomOffset = max(CLEARANCE, viewportHeight - sentinelTop - CLEARANCE)`, `CLEARANCE = 32` (px, matches the current `bottom-8` value for continuity of visual weight). The `max(CLEARANCE, ...)` clamp handles the case where Hero content is taller than the viewport (sentinel below the fold, `sentinelTop > viewportHeight`, which would otherwise compute a negative/off-screen offset) by falling back to the same 32px the Dock has always used — a safe, already-familiar default for that edge case, not a new risk.
+3. **Formula:** `heroBottomOffset = max(0, viewportHeight - sentinelTop - CLEARANCE)`, `CLEARANCE = 32` (px, matches the current `bottom-8` value for continuity of visual weight). **Revised during implementation:** the first version clamped to `max(CLEARANCE, ...)` instead of `max(0, ...)`, intending the same 32px fallback whenever Hero content is taller than the viewport. That clamp was wrong — verified empirically via a 600–1080px viewport-height sweep, it pushed the Dock *above* the sentinel (overlapping real Hero content) whenever the natural gap was small-but-negative (e.g. -9px at exactly 600px), because clamping *up* to 32 overshoots past zero into overlap territory. `max(0, ...)` lets the effective gap shrink toward zero on tight viewports instead, and never overlaps.
 4. **No ceiling clamp.** If Hero content is short, the computed offset can legitimately be large (dock sits close to the top of the viewport) — that's the entire point of "hugging" short content, not a bug to guard against.
 5. **`Hero.tsx` simplifies once the Dock no longer needs a reserved buffer.** Remove `md:min-h-[92vh]` entirely (no longer needed — the Dock computes its own safe position regardless of Hero's height) and reduce `md:pb-40` to a small, purely-aesthetic breathing margin (not a dock-clearance mechanism anymore) — target `md:pb-8`, adjust after visual verification if it reads too tight or too loose.
 6. **Pure, unit-testable math.** Add `computeHeroBottomOffset(sentinelTop: number, viewportHeight: number, clearance?: number): number` to `dock-state.ts` alongside the existing `selectMode`/`nextHidden`/`computeHeroVisible` pure functions — same file, same convention, easy to unit test the formula directly without DOM/jsdom involvement.
@@ -36,18 +36,20 @@ const HERO_DOCK_CLEARANCE = 32; // px — matches the pre-existing bottom-8 valu
 /** Distance (px) from the viewport's bottom edge to just below the Hero's
  *  actual content end, so the desktop-hero Dock can "hug" real content
  *  height instead of always sitting a fixed distance from the viewport
- *  bottom. Clamped to never go below the original bottom-8 spacing — if
- *  Hero content is taller than the viewport (sentinelTop > viewportHeight),
- *  this naturally falls back to that familiar default instead of computing
- *  a negative/off-screen value. */
+ *  bottom. Clamped to never go negative (which would push the dock above
+ *  the sentinel — i.e. overlapping real Hero content — on a viewport too
+ *  short to fit the full `clearance`), so the effective gap shrinks toward
+ *  0 on very short viewports instead of overshooting into an overlap. */
 export function computeHeroBottomOffset(
   sentinelTop: number,
   viewportHeight: number,
   clearance: number = HERO_DOCK_CLEARANCE
 ): number {
-  return Math.max(clearance, viewportHeight - sentinelTop - clearance);
+  return Math.max(0, viewportHeight - sentinelTop - clearance);
 }
 ```
+
+(See "Locked decisions" §3 above — this is the revised, correct formula; an earlier `max(clearance, ...)` version was tried and rejected during implementation.)
 
 ### 2. `src/components/Dock/useDockState.ts`
 - Extend `DockState` with `heroBottomOffset: number | undefined`.
@@ -67,7 +69,7 @@ Thread `heroBottomOffset` from `useDockState`'s return value down to `DockBar` a
 
 ## Testing
 
-- **Unit** (`dock-state.test.ts`): `computeHeroBottomOffset` — a handful of cases mirroring the viewport heights already validated manually for the interim fix (e.g. `computeHeroBottomOffset(500, 900)` → expect `368`; `computeHeroBottomOffset(1200, 900)` → expect the clamp floor `32`, since sentinelTop exceeds viewportHeight; a case where the raw computation lands exactly at the clamp boundary).
+- **Unit** (`dock-state.test.ts`): `computeHeroBottomOffset` — a handful of cases mirroring the viewport heights already validated manually for the interim fix (e.g. `computeHeroBottomOffset(500, 900)` → expect `368`; `computeHeroBottomOffset(1200, 900)` → expect the clamp floor `0`, since sentinelTop exceeds viewportHeight; a case where the raw computation lands exactly at the clamp boundary; a case mirroring the empirically-found 600px-viewport overlap, `computeHeroBottomOffset(577, 600)` → `0`).
 - **E2E** (`tests/dock.spec.ts`): extend the existing "hero shows the bottom magnified dock" test (or add a new one) to assert the Dock's actual `boundingBox().top` sits close to the Hero content's actual end (e.g., measure `#hero-sentinel`'s position and assert the gap between it and the Dock is small and roughly constant), at **at least two different viewport heights** (e.g. 700px and 1024px) to prove the position is content-relative, not a fixed viewport-relative number — this is exactly the kind of test that would have caught the earlier vh-based bugs, don't skip it. Confirm all pre-existing `dock.spec.ts` tests (scroll transitions, thematic pages, mobile, per-world colour) stay green unmodified — none of those code paths should be touched by this change.
 - **Manual/visual:** the same multi-viewport-height sweep used for the interim fix (roughly 600-1080px, several widths), confirming (a) no overlap with the gateway heading at any tested size (the property this whole effort is meant to guarantee, now by construction rather than by a viewport-percentage guess), (b) the gap feels intentional and modest, matching the validated `/dock-hug-preview` mockup's visual weight, not cramped or excessive.
 
