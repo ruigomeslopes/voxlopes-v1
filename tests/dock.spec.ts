@@ -84,6 +84,38 @@ test.describe('Dock — desktop', () => {
   });
 });
 
+// The hero-state dock's `bottom` offset is computed from #hero-sentinel's own
+// position (computeHeroBottomOffset), not a fixed viewport-relative value —
+// assert this at two different viewport heights so a regression back to a
+// fixed offset (which would let the gap balloon or shrink with height) gets
+// caught, not just "the dock renders somewhere near the bottom".
+async function heroDockContentGap(page: import('@playwright/test').Page) {
+  await page.goto('/');
+  const dock = page.getByTestId('dock');
+  await expect(dock).toHaveAttribute('data-variant', 'hero');
+  const dockBox = (await dock.boundingBox())!;
+  const sentinelBox = await page.locator('#hero-sentinel').boundingBox();
+  // The dock sits just below the sentinel (which marks the hero content's own
+  // end) — its bottom edge should be a small, ~constant distance past it.
+  return dockBox.y + dockBox.height - sentinelBox!.y;
+}
+
+test.describe('Dock — hero hugs Hero content', () => {
+  test('gap between the hero content end and the dock is small at a tall viewport', async ({page}) => {
+    await page.setViewportSize({width: 1280, height: 1024});
+    const gap = await heroDockContentGap(page);
+    expect(gap).toBeGreaterThanOrEqual(0);
+    expect(gap).toBeLessThan(60);
+  });
+
+  test('gap between the hero content end and the dock is small at a short viewport', async ({page}) => {
+    await page.setViewportSize({width: 1280, height: 700});
+    const gap = await heroDockContentGap(page);
+    expect(gap).toBeGreaterThanOrEqual(0);
+    expect(gap).toBeLessThan(60);
+  });
+});
+
 test.describe('Dock — tablet', () => {
   test.use({viewport: TABLET});
 
