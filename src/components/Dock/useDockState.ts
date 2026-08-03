@@ -1,9 +1,12 @@
 'use client';
 
 import {useEffect, useState} from 'react';
+import {usePathname} from '@/i18n/navigation';
 import {
   computeHeroBottomOffset,
   computeHeroVisible,
+  confirmScrollDir,
+  HERO_DOCK_TOP_OVERSHOOT,
   selectMode,
   nextHidden,
   type DockMode,
@@ -18,7 +21,11 @@ type DockState = {
   /** Pixel distance from the viewport bottom to just below the Hero's actual
    *  content end, so the desktop-hero Dock can hug real content height
    *  instead of a fixed viewport offset. `undefined` on pages with no hero
-   *  sentinel (thematic pages) — there's nothing meaningful to compute. */
+   *  sentinel (thematic pages) — there's nothing meaningful to compute.
+   *  Recomputed on every scroll tick, from a live sentinel measurement —
+   *  this is what keeps the Dock hugging the Hero's own receding content
+   *  (see the effect body for why that's actually collision-free, not the
+   *  source of the earlier "trembling" complaint). */
   heroBottomOffset: number | undefined;
 };
 
@@ -26,8 +33,15 @@ type DockState = {
  * Drives the Dock's responsive mode. Measures on the client after mount
  * (SSR-safe: `mode` starts undefined to avoid a hydration flash), then tracks:
  * - viewport width (resize) → mobile vs desktop variants,
- * - hero visibility via an IntersectionObserver on `#{heroSentinelId}`,
+ * - hero visibility → mobile/desktop hero vs scrolled bar/fab,
  * - scroll direction → hides the scrolled desktop bar on the way down.
+ *
+ * Re-measures on every pathname change, not just on mount: the Dock lives in
+ * the shared locale layout and never unmounts across client-side navigation,
+ * so without `pathname` in the effect's dependencies this would only ever run
+ * once — every later page would keep using the first page's sentinel (now
+ * detached from the document once its page unmounts) and a frozen
+ * `heroBottomOffset` computed for a completely different layout.
  */
 export function useDockState(heroSentinelId: string): DockState {
   const [state, setState] = useState<DockState>({
@@ -35,79 +49,143 @@ export function useDockState(heroSentinelId: string): DockState {
     hidden: false,
     heroBottomOffset: undefined
   });
+  // The Dock lives in the shared locale layout, so it never unmounts across
+  // client-side navigation — without this, the effect below would only ever
+  // run once, on whichever page happened to load first, and every later page
+  // would be measured against that first page's (now-detached) sentinel.
+  const pathname = usePathname();
 
   useEffect(() => {
     let width = window.innerWidth;
-    // Last known raw IntersectionObserver state for the sentinel; combined with
-    // scrollY via computeHeroVisible() to get the actual heroVisible value.
-    // Assume intersecting until the observer's first callback fires.
-    let sentinelIntersecting = true;
-    let heroVisible = true;
     let lastY = window.scrollY;
+    // Last direction a real 'scroll' event reported — see onScroll below.
+    let lastDir: ScrollDir | null = null;
+    // Scroll position past which the hero-state Dock hands off to the bar —
+    // NOT simply "where the sentinel's document position is" (the sentinel's
+    // viewport position plus however far already scrolled): the Dock's own
+    // box extends HERO_DOCK_TOP_OVERSHOOT px above the sentinel (it's a
+    // fairly tall element anchored `clearance` below the sentinel by its
+    // BOTTOM edge), so using the sentinel alone left the Dock scrolled off
+    // the top of the viewport — invisible — for the last stretch before
+    // hand-off, while `mode` still said 'desktop-hero'. The hand-off then
+    // made it instantly snap back into view as the (smaller) bar Dock for
+    // one frame before its hide animation caught up, reading as a jarring
+    // pop/"collision" with the bar Dock arriving from the top. Subtracting
+    // HERO_DOCK_TOP_OVERSHOOT makes the threshold match when the Dock's own
+    // top — not just the sentinel — would leave the viewport. Cached once at
+    // mount/resize/route-change (see `remeasure()`) and reused as a constant
+    // threshold on every scroll tick, so the hero/bar mode switch is a plain
+    // arithmetic comparison — no DOM read, no IntersectionObserver — and
+    // therefore has zero lag behind scroll, however fast the user scrolls
+    // (an IntersectionObserver's callback is browser-scheduled, at best once
+    // per frame, and was previously letting a fast scroll visibly outrun the
+    // mode switch).
+    let heroHandoffScrollLimit = 0;
 
-    const apply = (dir: ScrollDir | null) => {
-      const mode = selectMode(width, heroVisible);
-      const heroBottomOffset = sentinel
-        ? computeHeroBottomOffset(sentinel.getBoundingClientRect().top, window.innerHeight)
+    const sentinel = document.getElementById(heroSentinelId);
+
+    /** Full remeasure: refreshes both `heroHandoffScrollLimit` (the
+     *  mode-switch threshold, above) and this tick's `heroBottomOffset`.
+     *  Call on mount, resize, and route change. */
+    const remeasure = (): number | undefined => {
+      const sentinelTop = sentinel?.getBoundingClientRect().top;
+      if (sentinelTop == null) {
+        heroHandoffScrollLimit = 0;
+        return undefined;
+      }
+      heroHandoffScrollLimit = sentinelTop + window.scrollY - HERO_DOCK_TOP_OVERSHOOT;
+      return computeHeroBottomOffset(sentinelTop, window.innerHeight);
+    };
+
+    /** Position-only remeasure, for every scroll tick: a live sentinelTop
+     *  read, but WITHOUT touching `heroHandoffScrollLimit` (that threshold
+     *  is cached, not re-derived from scroll — see above).
+     *
+     *  Recomputing the Dock's `bottom` from the sentinel's live position on
+     *  every scroll event is what keeps it hugging the Hero's own content —
+     *  and it's provably collision-free with whatever comes after the Hero,
+     *  not just "probably fine": the Dock always sits `clearance` px below
+     *  the sentinel's CURRENT screen position, and everything after the
+     *  Hero is at a FIXED document-relative distance past the sentinel, so
+     *  as the whole page scrolls together, that gap between the Dock and
+     *  the next section never changes — it can't shrink to zero and start
+     *  overlapping, all the way up to the moment the sentinel itself exits
+     *  the viewport and the mode hands off to the bar. (An earlier attempt
+     *  fixed a "trembling" complaint by freezing this position instead of
+     *  tracking it live — that broke the collision-free guarantee above,
+     *  since a value measured once at scrollY=0 stays correct only at
+     *  scrollY=0. Only call this — like `apply()`'s `dir` argument — once a
+     *  scroll has cleared SCROLL_DIR_THRESHOLD, for the same reason: an
+     *  unfiltered live read wobbles back and forth with the real,
+     *  non-monotonic micro-deltas trackpad/inertial scrolling produces,
+     *  which reads as trembling just as much as the hidden-state flicker
+     *  did before that same threshold was applied to it.) */
+    const liveHeroBottomOffset = (): number | undefined => {
+      const sentinelTop = sentinel?.getBoundingClientRect().top;
+      return sentinelTop != null
+        ? computeHeroBottomOffset(sentinelTop, window.innerHeight)
         : undefined;
+    };
+
+    const heroVisibleNow = (scrollY: number) =>
+      sentinel != null && computeHeroVisible(scrollY, scrollY < heroHandoffScrollLimit);
+
+    const apply = (dir: ScrollDir | null, heroBottomOffset: number | undefined) => {
+      const mode = selectMode(width, heroVisibleNow(window.scrollY));
       setState((prev) => ({
         mode,
-        // On resize / hero changes keep the current hidden state (only meaningful
-        // for the desktop bar); a scroll event supplies a fresh direction.
+        // On resize keep the current hidden state (only meaningful for the
+        // desktop bar); a scroll event supplies a fresh direction.
         hidden: dir ? nextHidden(mode, dir) : prev.hidden && mode === 'desktop-bar',
-        heroBottomOffset
+        heroBottomOffset: heroBottomOffset ?? prev.heroBottomOffset
       }));
     };
 
-    const sentinel = document.getElementById(heroSentinelId);
-    let observer: IntersectionObserver | undefined;
-    if (sentinel) {
-      observer = new IntersectionObserver(
-        ([entry]) => {
-          sentinelIntersecting = entry.isIntersecting;
-          heroVisible = computeHeroVisible(window.scrollY, sentinelIntersecting);
-          apply(null);
-        },
-        // The sentinel sits at the hero section's own bottom edge, which on a
-        // min-h-screen hero is ~one viewport height away — with the default
-        // (unshrunk) root, `threshold: 0` wouldn't fire until the user
-        // scrolled almost that entire distance, so the bottom dock kept
-        // trailing the user well past the visible section boundary. Shrinking
-        // the root to its bottom 15% makes the sentinel "leave" after a much
-        // shorter, deliberate scroll instead of nearly a full screen.
-        {threshold: 0, rootMargin: '-85% 0px 0px 0px'}
-      );
-      observer.observe(sentinel);
-    } else {
-      // No hero sentinel on this page → treat as scrolled (bar / fab).
-      heroVisible = false;
-    }
-
     const onResize = () => {
       width = window.innerWidth;
-      apply(null);
+      apply(null, remeasure());
     };
     const onScroll = () => {
       const y = window.scrollY;
-      const dir: ScrollDir = y > lastY ? 'down' : 'up';
-      lastY = y;
-      // Recompute against the current scroll position: the observer only
-      // fires on intersection changes, so without this a fast scroll back to
-      // the very top would keep whatever heroVisible the sentinel last
-      // reported instead of snapping back to hero via the scrollY<=0 rule.
-      if (sentinel) heroVisible = computeHeroVisible(y, sentinelIntersecting);
-      apply(dir);
+      // Only treat movement as real once cumulative movement since the last
+      // confirmed point clears SCROLL_DIR_THRESHOLD — without this, the
+      // small non-monotonic deltas real trackpad/inertial scrolling produces
+      // (a) flip `hidden` on nearly every event, reading as the bar
+      // trembling instead of a clean hide/show, and (b) make the hero Dock's
+      // live-tracked position visibly wobble back and forth by that same
+      // noise on every tick — a plain, unfiltered live measurement (unlike
+      // `hidden`, which already had this same guard) has nothing to smooth
+      // it out, so any reverse micro-movement in the raw scroll signal shows
+      // up immediately as the Dock stepping backwards. `lastY` only advances
+      // alongside a confirmed flip, so sub-threshold jitter keeps
+      // accumulating against the same baseline rather than resetting (or
+      // moving anything) every event.
+      const confirmed = confirmScrollDir(y - lastY);
+      if (confirmed) {
+        lastDir = confirmed;
+        lastY = y;
+      }
+      apply(lastDir, confirmed ? liveHeroBottomOffset() : undefined);
     };
 
-    apply(null); // initial measure
+    // Fresh measurement for this route: force `hidden: false` rather than
+    // going through `apply()`'s prev-state-preserving branch — a dock left
+    // scrolled-hidden on the previous page shouldn't carry that over to a
+    // page the user hasn't scrolled on yet (this call fires on every route
+    // change, not just first mount).
+    const initialHeroBottomOffset = remeasure();
+    setState({
+      mode: selectMode(width, heroVisibleNow(window.scrollY)),
+      hidden: false,
+      heroBottomOffset: initialHeroBottomOffset
+    });
     window.addEventListener('resize', onResize, {passive: true});
     window.addEventListener('scroll', onScroll, {passive: true});
     return () => {
-      observer?.disconnect();
       window.removeEventListener('resize', onResize);
       window.removeEventListener('scroll', onScroll);
     };
-  }, [heroSentinelId]);
+  }, [heroSentinelId, pathname]);
 
   return state;
 }

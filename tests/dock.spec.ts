@@ -116,6 +116,100 @@ test.describe('Dock — hero hugs Hero content', () => {
   });
 });
 
+// While still in hero mode, the Dock live-tracks the sentinel's position on
+// every scroll tick (see useDockState.ts) so it keeps "hugging" the Hero's
+// own content as it scrolls away, rather than sitting at a fixed spot the
+// page's other content could scroll into. Two real regressions were found
+// this way and are locked in here: (1) an earlier "freeze the position to
+// stop it moving" attempt broke this and let the WorldGateway heading scroll
+// underneath/through the Dock; (2) the hand-off to the bar was timed off the
+// sentinel alone, which is `HERO_DOCK_TOP_OVERSHOOT` px shorter than the
+// Dock's own box — the Dock's top was scrolling off-screen, invisible, for
+// a stretch while `data-variant` still read 'hero', then snapping back into
+// view as the bar Dock for one frame (a visible "pop"/collision) once the
+// hand-off finally fired.
+test.describe('Dock — hero content-tracking stays collision-free', () => {
+  test.use({viewport: DESKTOP});
+
+  test('never overlaps the WorldGateway heading while scrolling through the hero', async ({
+    page
+  }) => {
+    await page.goto('/');
+    const dock = page.getByTestId('dock');
+    const heading = page.getByRole('heading', {level: 2}).first();
+
+    for (const y of [0, 100, 200, 300, 400, 500]) {
+      await page.evaluate((yy) => window.scrollTo(0, yy), y);
+      if ((await dock.getAttribute('data-variant')) !== 'hero') break;
+      const dockBox = (await dock.boundingBox())!;
+      const headingBox = (await heading.boundingBox())!;
+      expect(headingBox.y, `overlap at scrollY=${y}`).toBeGreaterThanOrEqual(
+        dockBox.y + dockBox.height
+      );
+    }
+  });
+
+  test('never scrolls off-screen while data-variant still reads "hero"', async ({page}) => {
+    await page.goto('/');
+    const dock = page.getByTestId('dock');
+
+    for (const y of [0, 100, 200, 300, 400, 500, 520, 526]) {
+      await page.evaluate((yy) => window.scrollTo(0, yy), y);
+      if ((await dock.getAttribute('data-variant')) !== 'hero') break;
+      const dockBox = (await dock.boundingBox())!;
+      expect(dockBox.y + dockBox.height, `off-screen at scrollY=${y}`).toBeGreaterThan(0);
+    }
+  });
+});
+
+// The Dock lives in the shared locale layout and never unmounts across
+// client-side navigation — a regression here (e.g. dropping `pathname` from
+// useDockState's effect dependencies) would freeze the Dock's variant and
+// heroBottomOffset at whatever the FIRST page happened to compute, then reuse
+// that stale, page-specific pixel offset on every later page: a thematic
+// page (no #hero-sentinel) would wrongly render the hero-variant dock at a
+// leftover position from the home page, landing it mid-content instead of
+// the correct top-anchored bar. Must navigate via a real Dock link (not
+// page.goto, which forces a fresh mount and would never exercise this).
+test.describe('Dock — recomputes on client-side navigation', () => {
+  test.use({viewport: DESKTOP});
+
+  test('leaving the hero page for a thematic page switches to the top bar, not a stale hero position', async ({
+    page
+  }) => {
+    await page.goto('/');
+    const dock = page.getByTestId('dock');
+    await expect(dock).toHaveAttribute('data-variant', 'hero');
+
+    await dock.getByRole('link', {name: 'Livros'}).click();
+    await page.waitForURL('**/livros');
+
+    await expect(dock).toHaveAttribute('data-variant', 'bar');
+    const box = (await dock.boundingBox())!;
+    // top-4 fixed bar: near the top, not a leftover hero-page bottom offset
+    // that would land it deep in the page.
+    expect(box.y).toBeLessThan(120);
+  });
+
+  test('returning to the hero page re-measures its own sentinel, not a frozen prior value', async ({
+    page
+  }) => {
+    await page.goto('/livros');
+    const dock = page.getByTestId('dock');
+    await expect(dock).toHaveAttribute('data-variant', 'bar');
+
+    await dock.getByRole('link', {name: 'Início'}).click();
+    await page.waitForURL('http://localhost:3100/');
+
+    await expect(dock).toHaveAttribute('data-variant', 'hero');
+    const dockBox = (await dock.boundingBox())!;
+    const sentinelBox = await page.locator('#hero-sentinel').boundingBox();
+    const gap = dockBox.y + dockBox.height - sentinelBox!.y;
+    expect(gap).toBeGreaterThanOrEqual(0);
+    expect(gap).toBeLessThan(60);
+  });
+});
+
 test.describe('Dock — tablet', () => {
   test.use({viewport: TABLET});
 

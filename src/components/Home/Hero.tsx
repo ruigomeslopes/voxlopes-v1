@@ -1,7 +1,6 @@
 import {useTranslations} from 'next-intl';
 import {HeroPhoto} from './HeroPhoto';
-
-export const HERO_SENTINEL_ID = 'hero-sentinel';
+import {HERO_SENTINEL_ID} from './hero-sentinel';
 
 export function Hero() {
   const t = useTranslations('HomePage');

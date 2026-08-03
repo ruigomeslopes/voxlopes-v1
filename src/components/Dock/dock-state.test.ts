@@ -1,5 +1,11 @@
 import {describe, expect, test} from 'vitest';
-import {computeHeroBottomOffset, computeHeroVisible, nextHidden, selectMode} from './dock-state';
+import {
+  computeHeroBottomOffset,
+  computeHeroVisible,
+  confirmScrollDir,
+  nextHidden,
+  selectMode
+} from './dock-state';
 
 describe('selectMode', () => {
   test('desktop hero', () => expect(selectMode(1280, true)).toBe('desktop-hero'));
@@ -45,4 +51,18 @@ describe('computeHeroBottomOffset', () => {
     expect(computeHeroBottomOffset(868, 900)).toBe(0));
   test('short viewport: raw gap slightly negative still clamps to 0, never overlapping', () =>
     expect(computeHeroBottomOffset(577, 600)).toBe(0));
+});
+
+describe('confirmScrollDir', () => {
+  test('sub-threshold movement (jitter) confirms nothing', () => {
+    expect(confirmScrollDir(3)).toBeNull();
+    expect(confirmScrollDir(-3)).toBeNull();
+    expect(confirmScrollDir(0)).toBeNull();
+  });
+  test('at/above the threshold, confirms the direction of travel', () => {
+    expect(confirmScrollDir(6)).toBe('down');
+    expect(confirmScrollDir(-6)).toBe('up');
+    expect(confirmScrollDir(50)).toBe('down');
+    expect(confirmScrollDir(-50)).toBe('up');
+  });
 });

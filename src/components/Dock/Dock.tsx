@@ -7,8 +7,7 @@ import {useDockState} from './useDockState';
 import type {DockAction} from './dock-items';
 import {SettingsPopover} from '@/components/Settings/SettingsPopover';
 import {ContactModal} from '@/components/Contact/ContactModal';
-
-export const HERO_SENTINEL_ID = 'hero-sentinel';
+import {HERO_SENTINEL_ID} from '@/components/Home/hero-sentinel';
 
 export function Dock() {
   const {mode, hidden, heroBottomOffset} = useDockState(HERO_SENTINEL_ID);
