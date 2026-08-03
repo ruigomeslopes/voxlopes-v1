@@ -1,4 +1,7 @@
-export const CATEGORIES = ['futebol', 'livros', 'viagens', 'videojogos'] as const;
+// Canonical world order, matching the sequence Rui's own hero narrative
+// mentions them in — reused by the Dock and the home WorldGateway rows so
+// neither can silently drift out of sync with the other.
+export const CATEGORIES = ['livros', 'videojogos', 'futebol', 'viagens'] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export function isValidCategory(value: unknown): value is Category {

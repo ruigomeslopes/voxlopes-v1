@@ -10,11 +10,11 @@ test.describe('index hero (desktop)', () => {
     await expect(page.getByTestId('hero-photo').first()).toBeVisible();
   });
 
-  test('world gateway shows four cards that route to each world', async ({page}) => {
+  test('world gateway shows four rows that route to each world', async ({page}) => {
     await page.goto('/');
-    const cards = page.getByTestId('world-card');
-    await expect(cards).toHaveCount(4);
-    await page.getByTestId('world-card').filter({hasText: /futebol/i}).click();
+    const rows = page.getByTestId('world-gateway-row');
+    await expect(rows).toHaveCount(4);
+    await page.getByTestId('world-gateway-row').filter({hasText: /futebol/i}).click();
     await expect(page).toHaveURL(/\/futebol$/);
   });
 });

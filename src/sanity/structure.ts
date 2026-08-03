@@ -25,9 +25,14 @@ export const structure: StructureResolver = (S) =>
         .child(
           S.list()
             .title('Pages')
-            .items(PAGE_SINGLETONS.map(([type, title]) =>
-              S.documentTypeListItem(type).title(title)
-            ))
+            .items([
+              ...PAGE_SINGLETONS.map(([type, title]) =>
+                S.documentTypeListItem(type).title(title)
+              ),
+              S.listItem()
+                .title('Página Inicial · Fotos')
+                .child(S.document().schemaType('homeGateway').documentId('homeGateway'))
+            ])
         ),
       S.divider(),
       S.listItem()
