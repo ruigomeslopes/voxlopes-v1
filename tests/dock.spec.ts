@@ -149,15 +149,25 @@ test.describe('Dock — hero content-tracking stays collision-free', () => {
     }
   });
 
-  test('never scrolls off-screen while data-variant still reads "hero"', async ({page}) => {
+  test('never gets clipped at the top of the viewport while data-variant still reads "hero"', async ({
+    page
+  }) => {
     await page.goto('/');
     const dock = page.getByTestId('dock');
-
-    for (const y of [0, 100, 200, 300, 400, 500, 520, 526]) {
+    // The Dock's own box is taller than its clearance below the sentinel
+    // (see HERO_DOCK_TOP_OVERSHOOT), so its TOP edge — not its bottom edge —
+    // is what goes negative (clipped by the viewport top) first, before the
+    // hand-off to the bar fires. The real hand-off boundary sits close to
+    // (just before) the sentinel's own resting position — sweep in fine
+    // steps up to well past that point, derived from the live page rather
+    // than hardcoded pixels, so this actually straddles the boundary
+    // regardless of the exact clearance/overshoot constants in play.
+    const sentinelRestY = (await page.locator('#hero-sentinel').boundingBox())!.y;
+    for (let y = 0; y <= sentinelRestY + 40; y += 10) {
       await page.evaluate((yy) => window.scrollTo(0, yy), y);
       if ((await dock.getAttribute('data-variant')) !== 'hero') break;
       const dockBox = (await dock.boundingBox())!;
-      expect(dockBox.y + dockBox.height, `off-screen at scrollY=${y}`).toBeGreaterThan(0);
+      expect(dockBox.y, `clipped at top at scrollY=${y}`).toBeGreaterThanOrEqual(0);
     }
   });
 });

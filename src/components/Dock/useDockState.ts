@@ -130,8 +130,12 @@ export function useDockState(heroSentinelId: string): DockState {
     const heroVisibleNow = (scrollY: number) =>
       sentinel != null && computeHeroVisible(scrollY, scrollY < heroHandoffScrollLimit);
 
-    const apply = (dir: ScrollDir | null, heroBottomOffset: number | undefined) => {
-      const mode = selectMode(width, heroVisibleNow(window.scrollY));
+    const apply = (
+      dir: ScrollDir | null,
+      heroBottomOffset: number | undefined,
+      scrollYForMode: number
+    ) => {
+      const mode = selectMode(width, heroVisibleNow(scrollYForMode));
       setState((prev) => ({
         mode,
         // On resize keep the current hidden state (only meaningful for the
@@ -143,7 +147,7 @@ export function useDockState(heroSentinelId: string): DockState {
 
     const onResize = () => {
       width = window.innerWidth;
-      apply(null, remeasure());
+      apply(null, remeasure(), window.scrollY);
     };
     const onScroll = () => {
       const y = window.scrollY;
@@ -151,21 +155,22 @@ export function useDockState(heroSentinelId: string): DockState {
       // confirmed point clears SCROLL_DIR_THRESHOLD — without this, the
       // small non-monotonic deltas real trackpad/inertial scrolling produces
       // (a) flip `hidden` on nearly every event, reading as the bar
-      // trembling instead of a clean hide/show, and (b) make the hero Dock's
+      // trembling instead of a clean hide/show, (b) make the hero Dock's
       // live-tracked position visibly wobble back and forth by that same
-      // noise on every tick — a plain, unfiltered live measurement (unlike
-      // `hidden`, which already had this same guard) has nothing to smooth
-      // it out, so any reverse micro-movement in the raw scroll signal shows
-      // up immediately as the Dock stepping backwards. `lastY` only advances
-      // alongside a confirmed flip, so sub-threshold jitter keeps
+      // noise on every tick, and (c) flip `mode` itself back and forth
+      // whenever scroll settles with sub-threshold jitter straddling
+      // `heroHandoffScrollLimit` — the exact moment the hero/bar "pop" was
+      // reported, so this one matters as much as the other two. `lastY` only
+      // advances alongside a confirmed flip, so sub-threshold jitter keeps
       // accumulating against the same baseline rather than resetting (or
-      // moving anything) every event.
+      // moving anything) every event — passing it (not the live, unfiltered
+      // `y`) as `mode`'s scroll position is what debounces the mode switch.
       const confirmed = confirmScrollDir(y - lastY);
       if (confirmed) {
         lastDir = confirmed;
         lastY = y;
       }
-      apply(lastDir, confirmed ? liveHeroBottomOffset() : undefined);
+      apply(lastDir, confirmed ? liveHeroBottomOffset() : undefined, lastY);
     };
 
     // Fresh measurement for this route: force `hidden: false` rather than
