@@ -4,6 +4,12 @@ All notable changes to voxlopes. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Changed (in progress, `feat/livros-lamp-scene`, not merged)
+- `/livros` `LampHero`'s bordered-card spotlight replaced with an illustrated bedside-lamp scene (nightstand, lamp, pull-cord toggle, stacked book spines beside the current-read cover) — pure CSS/divs, real Sanity cover art unchanged, existing `data-lamp`/`data-testid="lamp-toggle"`/localStorage state contract preserved. Still mid live-visual-tuning with Rui; not yet gated or reviewed.
+
+### Fixed (in progress, `feat/livros-lamp-scene`, not merged)
+- Sanity `coverImage.crop` on "A Maldição (Bruno Saraiva #2)" trimmed ~35% off the bottom of the source art, producing a near-square region that then clipped the title/author text when fit into the sitewide `aspect-[3/4]` cover frame. Reset the crop/hotspot to the full image, scoped to this one book only.
+
 ### Added
 - New Sanity singleton `homeGateway` (`src/sanity/schema/homeGateway.ts`) — 4 optional photos (one per world), locale-neutral, a fixed-`documentId` true singleton (Studio: Pages → "Página Inicial · Fotos"), backing the new home-gateway photo rows below. `HOME_GATEWAY_QUERY` in `src/sanity/queries.ts`.
 

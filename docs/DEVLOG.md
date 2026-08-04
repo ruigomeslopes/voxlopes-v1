@@ -4,6 +4,24 @@ Session diary, newest first. Each entry: date, what was done, problems hit, deci
 
 ---
 
+## 2026-08-05 — LampHero bedside-lamp scene: live visual tuning round 1, plus a real Sanity crop bug found and fixed
+
+**Continuing 2026-08-04's rebuild of `/livros`'s `LampHero`** (see that entry for the Claude Design collaboration history and the spec/plan). Today was the first live-tuning pass against a working build on localhost — the same round-after-round rhythm as the Dock scroll-behaviour thread: Rui gives one concrete correction (sometimes with a reference image), it gets root-caused and fixed, he re-reviews, repeat.
+
+**Round 1 (3 issues, "corrige isto imediatamente").** Nightstand was too large and rendered in flat grey/black theme tokens instead of a real wood colour — Rui supplied a reference image; fixed by shrinking it (`h-[24%]`→`h-[15%]`) and switching to a literal warm-brown wood gradient (deliberately not token-driven — the reference was explicit about the exact colour, unlike the rest of the scene). Spines were "terríveis" and on the wrong side — moved from left to right of the cover.
+
+**Round 2 (3 issues).** Spine-to-cover and spine-to-spine gaps needed to be zero ("encostadas"/"coladas") — removed the flex gap entirely. Nightstand still too wide — narrowed further. Lamp needed to be taller — increased stem height.
+
+**Round 3 — spine redesign.** Spines read as "muito infantis e pouco profissionais, pouco slick" — Rui shared a reference image of more book-like spines. Redesigned `Spine` into a parameterized component: widened significantly, added a left-right shade gradient (simulating cylindrical curvature) + an inset shadow for depth, thinned and inset the label band, and swapped in richer, more saturated fill colours matching the reference.
+
+**Round 4 — cover thickness.** Rui asked for the current-read cover itself to read as physically thick, not a flat poster. Added a striped "page-block edge" strip (`repeating-linear-gradient`, simulating page edges) on the side opposite the spine — matching how a real book's page block sits away from its spine.
+
+**Round 5 — a real bug, not a taste correction.** Rui reported the cover appearing "meia cortada" (half cut off), with the title/author text clipped, and asked whether it was a Sanity image issue. It was: diagnosed via a direct Sanity image-URL generation script (not guessed) that this specific book's `coverImage.crop` (`bottom: 0.3517`) trims ~35% off the bottom of the source art, producing an accidental near-square (~1:1) region instead of the natural portrait ratio. That pre-cropped, wrong-aspect image was then forced into the sitewide-standard `aspect-[3/4]` cover frame (the same one `CoverWall`/`Wishlist`/`FavouritesShelf` already use) via `object-cover`, which crops further from the sides to fill the mismatched box — cutting into text running close to the cover's edges. This is a **pre-existing data issue**, not something the new component introduced; the same crop would misrender this cover anywhere else on the site too, though only `/livros`' new scene surfaced it so far. Fixed by resetting the stored `crop`/`hotspot` to the full image, **scoped to this one book only** per Rui's explicit instruction ("apenas para este livro em específico para já") — other books' crops are untouched. Verified fixed live in both lamp states via a fresh SSG build + Playwright screenshot comparison (title/author fully visible, no clipping).
+
+**Process note:** the dev server (port 3013) got killed as part of cleaning up a temporary production-mode verification server (port 3100, needed because `/livros` is SSG and dev mode alone doesn't prove a fresh build picks up new Sanity content) and wasn't restarted automatically — Rui hit a connection error on refresh. Restarted `npm run dev`; worth remembering that a prod-verification detour needs its own explicit "back to dev server" step, not just a session-end shutdown.
+
+**Not yet run this round:** the new hit-area/keyboard-activation tests (Task 2), the full multi-viewport/theme gate sweep (Task 3 — light mode specifically has never been visually checked yet), or an independent review pass. Committed as a WIP checkpoint on `feat/livros-lamp-scene`, not merged — Rui is still mid-review and said there are more things he wants improved before this is done.
+
 ## 2026-08-03 — Dock hero-scroll behaviour live-tuned round after round with Rui, merged
 
 **A genuinely iterative live-tuning session, not a single fix.** Picked up from 2026-08-02's "ready for final review" checkpoint — Rui reviewed on localhost and immediately found real problems the automated gates hadn't caught, across several rounds, each investigated properly rather than patched to make the symptom go away.
