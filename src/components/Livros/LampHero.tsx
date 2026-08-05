@@ -44,7 +44,7 @@ function Spine({
       className={`relative shrink-0 rounded-t-[3px] shadow-[inset_-2px_0_3px_rgba(0,0,0,0.35)] transition-opacity duration-700 motion-reduce:transition-none ${width} ${height}`}
       style={{
         background: `linear-gradient(90deg, ${shade} 0%, ${fill} 18%, ${fill} 82%, ${shade} 100%)`,
-        opacity: on ? 1 : 0.45
+        opacity: on ? 1 : 0.97
       }}
     >
       <span className="absolute inset-x-[22%] top-[14%] h-[3px] rounded-full" style={{background: band}} />
@@ -109,7 +109,7 @@ function LampScene({
           style={{
             background: on
               ? 'radial-gradient(circle at 50% 105%, #FFF3D6 0%, var(--accent-world, var(--accent)) 75%)'
-              : 'linear-gradient(180deg, var(--surface-2), var(--border))',
+              : 'linear-gradient(180deg, #4A3B2A 0%, #2E2419 100%)',
             boxShadow: on ? '0 0 30px color-mix(in srgb, var(--accent-world, var(--accent)) 60%, transparent)' : 'none'
           }}
         />
