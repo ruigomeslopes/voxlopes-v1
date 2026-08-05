@@ -19,10 +19,12 @@ type Labels = {
 
 /** One plain-colour decorative "spine" for the stacked-books read — thick
  *  enough to actually read as a book's edge (not a thin sliver), with a
- *  subtle left-right shade gradient for a rounded/cylindrical spine look and
- *  an inset title-label band, not illustration (per the spec: abstract
- *  colour blocks only, no text/artwork). Dims with the rest of the unlit
- *  scene rather than staying at full colour. */
+ *  subtle left-right shade gradient for a rounded/cylindrical spine look,
+ *  hub ridges near top/bottom + a title band and a thinner author-like band
+ *  beneath it — still abstract colour blocks, not illustration (per the
+ *  spec: no text/artwork), just more of the structural cues a real spine
+ *  has. Dims with the rest of the unlit scene rather than staying at full
+ *  colour. */
 function Spine({
   width,
   height,
@@ -47,7 +49,12 @@ function Spine({
         opacity: on ? 1 : 0.97
       }}
     >
-      <span className="absolute inset-x-[22%] top-[14%] h-[3px] rounded-full" style={{background: band}} />
+      <span className="absolute inset-x-0 top-[7%] h-px" style={{background: 'rgba(255,255,255,0.22)'}} />
+      <span className="absolute inset-x-0 top-[9%] h-px" style={{background: 'rgba(0,0,0,0.5)'}} />
+      <span className="absolute inset-x-0 bottom-[13%] h-px" style={{background: 'rgba(255,255,255,0.22)'}} />
+      <span className="absolute inset-x-0 bottom-[11%] h-px" style={{background: 'rgba(0,0,0,0.5)'}} />
+      <span className="absolute inset-x-[22%] top-[18%] h-[3px] rounded-full" style={{background: band}} />
+      <span className="absolute inset-x-[30%] top-[27%] h-[2px] rounded-full" style={{background: band, opacity: 0.75}} />
     </span>
   );
 }
@@ -145,11 +152,15 @@ function LampScene({
         </button>
       </div>
 
-      {/* Cover + a couple of plain "spines" for a stacked-books read —
+      {/* Cover + a stack of plain "spines" for a stacked-books read —
           abstract colour blocks with a lighter title-label band, not
           illustration, per the spec. Spines sit to the RIGHT of the cover
-          (Rui's correction — they'd been mirrored). */}
-      <div className="absolute bottom-[13%] right-[8%] flex items-end">
+          (Rui's correction — they'd been mirrored). Pulled in a touch from
+          the right edge for a more centred composition on the nightstand
+          (there's ample clearance from the lamp's cord on the left, and
+          almost none from the table's own right edge — shifting left helps
+          both). */}
+      <div className="absolute bottom-[13%] right-[11%] flex items-end">
         {book.coverImage && (
           <div className="relative flex items-stretch">
             {/* Page-block edge — a flat image otherwise reads as a poster,
@@ -196,6 +207,9 @@ function LampScene({
         )}
         <Spine width="w-5 sm:w-6" height="h-16 sm:h-20" fill="#1D5C42" shade="#0C2E20" band="#DCE8DE" on={on} />
         <Spine width="w-6 sm:w-7" height="h-20 sm:h-24" fill="#6B2E22" shade="#3A1712" band="#E8D3B8" on={on} />
+        {/* A third, thinner spine at the end — a slim extra book leaning on
+            the stack, shorter than the others for visual variety. */}
+        <Spine width="w-3 sm:w-4" height="h-14 sm:h-16" fill="#3D4A63" shade="#1E2536" band="#D8DEEA" on={on} />
       </div>
     </div>
   );
@@ -235,22 +249,42 @@ export function LampHero({
     <section
       data-testid="lamp-hero"
       data-lamp={on ? 'on' : 'off'}
-      className="grid items-center gap-10 rounded-3xl p-6 md:grid-cols-2"
+      className="grid gap-x-10 rounded-3xl p-6 md:grid-cols-2"
     >
-      <div className="order-1">
+      {/* Heading sits in row 1 (fixed height, from the scene's own aspect
+          ratio) — NOT the whole right column, which also holds the on/off
+          details block below the scene. That block's height changes a lot
+          (empty prompt line vs full title/author/stars/quote/tag/carousel),
+          and centring against the combined height made the heading visibly
+          bounce on every toggle (Rui's report). Putting the variable-height
+          block in its own row (row 2) keeps row 1 completely stable across
+          on/off. A translate-y nudge (not self-center, not margin) aligns
+          the heading with the lamp+nightstand cluster itself, not the
+          scene's full bounding box — the box has ~30% empty headroom above
+          the lamp for the ambient glow, so centring against the box put the
+          text visibly too high. Margin was tried first and rejected: it
+          grows row 1's own auto height, which pushed row 2 (the on/off
+          prompt/details text) down with it, opening a gap under the
+          nightstand. A transform doesn't affect layout, so row 1 stays
+          exactly the scene's height and row 2 stays flush beneath it. */}
+      <div className="order-1 md:col-start-1 md:row-start-1 md:translate-y-16">
         <h1 className="mb-4 font-display text-4xl text-text">{heading}</h1>
-        <Prose>{children}</Prose>
+        <Prose className="prose-p:text-[15px]">{children}</Prose>
       </div>
 
-      <div className="order-2">
-        {spotlight.mode === 'empty' || !current ? (
-          <p className="text-text-muted">{labels.empty}</p>
-        ) : (
-          <div>
+      {spotlight.mode === 'empty' || !current ? (
+        <p className="order-2 mt-10 text-text-muted md:col-start-2 md:row-start-1 md:mt-0 md:self-center">
+          {labels.empty}
+        </p>
+      ) : (
+        <>
+          <div className="order-2 mt-10 md:col-start-2 md:row-start-1 md:mt-0">
             <LampScene book={current} on={on} onToggle={toggle} labels={labels} />
+          </div>
 
+          <div className="order-3 mt-4 md:col-start-2 md:row-start-2">
             {on ? (
-              <div className="mt-4 text-center">
+              <div className="text-center">
                 <h2 className="font-display text-xl text-text">{current.title}</h2>
                 {current.author && <p className="text-sm text-text-muted">{current.author}</p>}
                 <p className="mt-1 text-accent-lt">
@@ -287,11 +321,11 @@ export function LampHero({
                 )}
               </div>
             ) : (
-              <p className="mt-4 text-center text-sm text-text-muted">{lampPrompt}</p>
+              <p className="text-center text-sm text-text-muted">{lampPrompt}</p>
             )}
           </div>
-        )}
-      </div>
+        </>
+      )}
     </section>
   );
 }
