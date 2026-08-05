@@ -5,10 +5,12 @@ All notable changes to voxlopes. Format: [Keep a Changelog](https://keepachangel
 ## [Unreleased]
 
 ### Changed (in progress, `feat/livros-lamp-scene`, not merged)
-- `/livros` `LampHero`'s bordered-card spotlight replaced with an illustrated bedside-lamp scene (nightstand, lamp, pull-cord toggle, stacked book spines beside the current-read cover) — pure CSS/divs, real Sanity cover art unchanged, existing `data-lamp`/`data-testid="lamp-toggle"`/localStorage state contract preserved. Still mid live-visual-tuning with Rui; not yet gated or reviewed.
+- `/livros` `LampHero`'s bordered-card spotlight replaced with an illustrated bedside-lamp scene (nightstand, lamp, pull-cord toggle, a 3-book spine stack beside the current-read cover, embossed spine detail) — pure CSS/divs, real Sanity cover art unchanged, existing `data-lamp`/`data-testid="lamp-toggle"`/localStorage state contract preserved. Section 1 (hero) visually approved by Rui with his own intro copy applied; still not gated, tested, or reviewed for merge.
+- `livrosPage-pt` Sanity content: `intro` replaced with Rui's own 4-paragraph text on why he reads, `lampPrompt` shortened to "Acende a luz e vê o que estou a ler atualmente". EN fallback left untranslated on purpose.
 
 ### Fixed (in progress, `feat/livros-lamp-scene`, not merged)
 - Sanity `coverImage.crop` on "A Maldição (Bruno Saraiva #2)" trimmed ~35% off the bottom of the source art, producing a near-square region that then clipped the title/author text when fit into the sitewide `aspect-[3/4]` cover frame. Reset the crop/hotspot to the full image, scoped to this one book only.
+- `LampHero`'s heading/intro text visibly shifted vertical position on every lamp toggle — the grid centred the left column against the whole right column, including the on/off details block whose height varies a lot. Split into two grid rows so the heading centres against the fixed-height scene only; confirmed 0px position delta between states.
 
 ### Added
 - New Sanity singleton `homeGateway` (`src/sanity/schema/homeGateway.ts`) — 4 optional photos (one per world), locale-neutral, a fixed-`documentId` true singleton (Studio: Pages → "Página Inicial · Fotos"), backing the new home-gateway photo rows below. `HOME_GATEWAY_QUERY` in `src/sanity/queries.ts`.
