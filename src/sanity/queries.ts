@@ -91,7 +91,8 @@ export const CURRENT_READS_QUERY = defineQuery(`
   | order(publishedAt desc){
     "slug": slug.current, title, coverImage{..., "lqip": asset->metadata.lqip},
     "author": bookMeta.author, "rating": bookMeta.rating, "status": bookMeta.status,
-    "pages": bookMeta.pages, "quote": bookMeta.quote, "genre": bookMeta.genre
+    "pages": bookMeta.pages, "currentPage": bookMeta.currentPage,
+    "quote": bookMeta.quote, "genre": bookMeta.genre
   }
 `);
 

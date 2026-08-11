@@ -91,6 +91,7 @@
     "lampOff": "Acender o candeeiro",
     "readingNow": "a ler agora",
     "nextRead": "próxima leitura",
+    "pageProgress": "Página {page} de {total} · {percent}%",
     "emptySpotlight": "Nada em destaque de momento.",
     "prev": "Anterior",
     "next": "Seguinte",

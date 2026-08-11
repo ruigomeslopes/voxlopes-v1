@@ -15,6 +15,7 @@ type Labels = {
   empty: string;
   prev: string;
   next: string;
+  pageProgress: string; // template: "Página {page} de {total} · {percent}%"
 };
 
 /** One plain-colour decorative "spine" for the stacked-books read — thick
@@ -286,10 +287,21 @@ export function LampHero({
             {on ? (
               <div className="text-center">
                 <h2 className="font-display text-xl text-text">{current.title}</h2>
-                {current.author && <p className="text-sm text-text-muted">{current.author}</p>}
-                <p className="mt-1 text-accent-lt">
-                  <StarRating rating={current.rating} />
-                </p>
+                {current.author && <p className="text-base text-text-muted">{current.author}</p>}
+                {spotlight.mode === 'reading' ? (
+                  typeof current.currentPage === 'number' && current.pages ? (
+                    <p className="mt-1 font-mono-hud text-xs uppercase tracking-wide text-accent-lt">
+                      {labels.pageProgress
+                        .replace('{page}', String(current.currentPage))
+                        .replace('{total}', String(current.pages))
+                        .replace('{percent}', String(Math.round((current.currentPage / current.pages) * 100)))}
+                    </p>
+                  ) : null
+                ) : (
+                  <p className="mt-1 text-accent-lt">
+                    <StarRating rating={current.rating} />
+                  </p>
+                )}
                 {current.quote && (
                   <p className="mt-2 font-display text-sm italic text-text-muted">&ldquo;{current.quote}&rdquo;</p>
                 )}

@@ -11,6 +11,7 @@ export type BookCard = {
   publishedAt?: string;
   status?: BookStatus;
   pages?: number;
+  currentPage?: number;
   finishedDate?: string;
   favourite?: boolean;
   quote?: string;

@@ -91,6 +91,7 @@
     "lampOff": "Turn on the lamp",
     "readingNow": "reading now",
     "nextRead": "next read",
+    "pageProgress": "Page {page} of {total} · {percent}%",
     "emptySpotlight": "Nothing in the spotlight right now.",
     "prev": "Previous",
     "next": "Next",

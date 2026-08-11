@@ -58,7 +58,7 @@ export async function LivrosPage({locale}: {locale: string}) {
         labels={{
           lampOn: t('lampOn'), lampOff: t('lampOff'),
           readingNow: t('readingNow'), nextRead: t('nextRead'),
-          empty: t('emptySpotlight'), prev: t('prev'), next: t('next')
+          empty: t('emptySpotlight'), prev: t('prev'), next: t('next'), pageProgress: t.raw('pageProgress')
         }}
       >
         {narrative}
