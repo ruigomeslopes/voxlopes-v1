@@ -5,8 +5,10 @@ All notable changes to voxlopes. Format: [Keep a Changelog](https://keepachangel
 ## [Unreleased]
 
 ### Changed (in progress, `feat/livros-lamp-scene`, not merged)
-- `/livros` `LampHero`'s bordered-card spotlight replaced with an illustrated bedside-lamp scene (nightstand, lamp, pull-cord toggle, a 3-book spine stack beside the current-read cover, embossed spine detail) — pure CSS/divs, real Sanity cover art unchanged, existing `data-lamp`/`data-testid="lamp-toggle"`/localStorage state contract preserved. Section 1 (hero) visually approved by Rui with his own intro copy applied; still not gated, tested, or reviewed for merge.
+- `/livros` `LampHero`'s bordered-card spotlight replaced with an illustrated bedside-lamp scene (nightstand, lamp, pull-cord toggle, a 3-book spine stack beside the current-read cover, embossed spine detail) — pure CSS/divs, real Sanity cover art unchanged, existing `data-lamp`/`data-testid="lamp-toggle"`/localStorage state contract preserved. **Section 1 (hero) is done** — Rui approved the visual, his own intro copy is applied, and his real currently-reading book is live. Still not gated, tested, or reviewed for merge.
 - `livrosPage-pt` Sanity content: `intro` replaced with Rui's own 4-paragraph text on why he reads, `lampPrompt` shortened to "Acende a luz e vê o que estou a ler atualmente". EN fallback left untranslated on purpose.
+- When the lamp's spotlight is the currently-reading book, the star rating is replaced with reading progress ("Página X de Y · Z%") — a rating doesn't make sense for a book that isn't finished. New optional `bookMeta.currentPage` field. Wishlist-mode spotlight is unchanged (still shows the rating).
+- Real content swap: "A Maldição" (only ever `reading` as placeholder test data) reverted to its true `read` status; Rui's actual current book — "A Verdade Sobre o Caso Harry Quebert" / "The Truth About the Harry Quebert Affair" (Joël Dicker) — added with his own cover photo and real page progress (457/685).
 
 ### Fixed (in progress, `feat/livros-lamp-scene`, not merged)
 - Sanity `coverImage.crop` on "A Maldição (Bruno Saraiva #2)" trimmed ~35% off the bottom of the source art, producing a near-square region that then clipped the title/author text when fit into the sitewide `aspect-[3/4]` cover frame. Reset the crop/hotspot to the full image, scoped to this one book only.

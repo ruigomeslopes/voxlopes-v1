@@ -4,6 +4,22 @@ Session diary, newest first. Each entry: date, what was done, problems hit, deci
 
 ---
 
+## 2026-08-11 — LampHero section 1 truly done: reading progress replaces the rating, Rui's real book goes live
+
+**The deferred follow-up from 2026-08-06** ("quero afinar uma questão quando aceno a luz do candeeiro") turned out to be about the star rating shown for the currently-reading book. Rui's reasoning, once he described it: a rating is something you give a book *after* finishing it — showing stars for a book still in progress doesn't make sense. What he wanted instead: current page, total pages, and a percentage.
+
+**Implementation.** Added an optional `currentPage` field to the `bookMeta` Sanity schema (alongside the existing `pages`), projected it into `CURRENT_READS_QUERY` only — the wishlist/read-timeline queries don't need it. In `LampHero`, the rating line is now conditional: `spotlight.mode === 'reading'` swaps it for "Página X de Y · Z%" (only when both `currentPage` and `pages` are actually set — gracefully shows nothing if not, rather than a broken partial line); wishlist mode keeps the rating exactly as before, since an unstarted book has neither concept.
+
+**A real (if small) bug along the way.** The progress line is an i18n template string with placeholders (`"Página {page} de {total} · {percent}%"`) that gets filled in per-book at render time — but `t('pageProgress')` rendered as the literal text "Livros.pageProgress" instead of the template. Root cause: next-intl's `t()` eagerly parses `{page}`/`{total}`/`{percent}` as ICU MessageFormat placeholders, and calling it without supplying those params doesn't throw — it silently falls back to returning the message *key* itself. Fixed by using `t.raw('pageProgress')` in `LivrosPage.tsx`, which returns the untouched string from the JSON without any ICU processing, exactly what's needed when the actual interpolation has to happen later, client-side, per book.
+
+**Then two rounds of pure visual feedback**, both applied directly: the new progress line and the author line beneath the title were reading as visually identical (same size/color/weight) — pulled the progress line into the site's existing mono "HUD" stat font (`font-mono-hud`, already used for odometers/stat readouts elsewhere) with the accent tint, so it reads as a distinct data readout rather than body text; then bumped the author line itself from `text-sm` to `text-base` on request.
+
+**The real content swap this was all leading up to.** "A Maldição" had only ever been marked `reading` as test data, put there back on 2026-08-05 specifically because the live app had zero real "currently reading" or "wishlist" books to render against while building the scene — it already had a `finishedDate` set, meaning its true status was `read`. Once the progress feature worked, Rui was ready to swap in his actual current book: reverted "A Maldição" back to `read`, then — given his title, author, current page (457), total pages (685), and an uploaded photo of the real cover — wrote a one-off Sanity script to upload the cover asset and create real `article` documents (PT: "A Verdade Sobre o Caso Harry Quebert"; EN: "The Truth About the Harry Quebert Affair", the book's actual published English title) with `bookMeta.status: 'reading'`. Left `body`/`excerpt` empty for now (optional fields) — Rui can add reading notes later in Studio if he wants to.
+
+**Session closed with Rui calling it "perfeito"** — section 1 (the LampHero) is genuinely done now, no more open follow-ups. Next session: section 2 of `/livros` (the reading ledger).
+
+**Still not done, not merged:** hit-area/keyboard-activation E2E tests, the full gate + light-mode visual sweep, independent review, docs close-out proper (still applies from the 2026-08-06 entry — none of this has been touched since). Committed as a WIP checkpoint on `feat/livros-lamp-scene`.
+
 ## 2026-08-06 — LampHero section 1 closed out: spine detail, a real toggle-bounce bug fixed, Rui's own copy applied
 
 **Continuing the LampHero thread** (see the 2026-08-04/05 entries for the Claude Design collaboration and prior rounds). Today closed out section 1 of `/livros` — Rui called it done at the end of the session, modulo one deferred follow-up.
