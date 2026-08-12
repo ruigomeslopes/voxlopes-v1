@@ -13,7 +13,6 @@ import {
 import {WorldTheme} from '@/components/ui/WorldTheme';
 import {LampHero} from './LampHero';
 import {ReadingLedger} from './ReadingLedger';
-import {CounterPills} from '@/components/ui/CounterPills';
 import {FavouritesShelf} from './FavouritesShelf';
 import {BookTimeline} from './BookTimeline';
 import {Wishlist} from './Wishlist';
@@ -64,22 +63,12 @@ export async function LivrosPage({locale}: {locale: string}) {
         {narrative}
       </LampHero>
 
-      <section className="mt-16">
-        <h2 className="mb-4 font-mono-hud text-sm uppercase tracking-widest text-text-muted">{t('ledgerTitle')}</h2>
+      <section className="mt-16 max-w-[1043px] px-6">
         <ReadingLedger
           stats={ledger}
           labels={{read: t('stat.read'), reading: t('stat.reading'), wishlist: t('stat.wishlist'), pages: t('stat.pages')}}
+          kicker={t('ledgerTitle')}
         />
-        <div className="mt-6">
-          <CounterPills
-            testId="book-counters"
-            items={[
-              {key: 'read', count: stats.read, label: t('counters.read'), tone: 'text-book-read border-book-read', href: {pathname: '/publicacoes', query: {categoria: 'livros', estado: 'read'}}},
-              {key: 'reading', count: stats.reading, label: t('counters.reading'), tone: 'text-book-reading border-book-reading', href: {pathname: '/publicacoes', query: {categoria: 'livros', estado: 'reading'}}},
-              {key: 'wishlist', count: stats.wishlist, label: t('counters.wishlist'), tone: 'text-book-wishlist border-book-wishlist', href: {pathname: '/publicacoes', query: {categoria: 'livros', estado: 'wishlist'}}}
-            ]}
-          />
-        </div>
       </section>
 
       {!!favourites.length && (

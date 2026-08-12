@@ -95,17 +95,12 @@
     "emptySpotlight": "Nada em destaque de momento.",
     "prev": "Anterior",
     "next": "Seguinte",
-    "ledgerTitle": "O diário de leitura",
+    "ledgerTitle": "Livros em números",
     "stat": {
       "read": "lidos",
       "reading": "a ler",
       "wishlist": "desejados",
-      "pages": "páginas"
-    },
-    "counters": {
-      "read": "lidos",
-      "reading": "a ler",
-      "wishlist": "lista de desejos"
+      "pages": "páginas devoradas"
     },
     "shelfTitle": "A prateleira",
     "timelineTitle": "Diário de leitura",

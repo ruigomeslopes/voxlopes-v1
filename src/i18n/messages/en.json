@@ -95,17 +95,12 @@
     "emptySpotlight": "Nothing in the spotlight right now.",
     "prev": "Previous",
     "next": "Next",
-    "ledgerTitle": "The reading ledger",
+    "ledgerTitle": "Books, in numbers",
     "stat": {
       "read": "read",
       "reading": "reading",
       "wishlist": "wishlist",
-      "pages": "pages"
-    },
-    "counters": {
-      "read": "read",
-      "reading": "reading",
-      "wishlist": "wishlist"
+      "pages": "pages devoured"
     },
     "shelfTitle": "The shelf",
     "timelineTitle": "Reading journal",
