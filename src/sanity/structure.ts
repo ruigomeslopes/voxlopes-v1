@@ -12,7 +12,8 @@ const PAGE_SINGLETONS: Array<[type: string, title: string]> = [
 const CONTENT_TYPES: Array<[type: string, title: string]> = [
   ['article', 'Articles'],
   ['stadiumVisit', 'Stadiums'],
-  ['visitedPlace', 'Places']
+  ['visitedPlace', 'Places'],
+  ['favouriteAuthor', 'Favourite authors']
 ];
 
 /** Two-group desk: Pages (i18n singletons) and Content (collections). */

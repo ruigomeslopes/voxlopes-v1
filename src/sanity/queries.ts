@@ -117,6 +117,13 @@ export const READ_TIMELINE_QUERY = defineQuery(`
   }
 `);
 
+// Top-5 favourite authors for "A Estante Dourada" — locale-neutral, no $locale param.
+export const FAVOURITE_AUTHORS_QUERY = defineQuery(`
+  *[_type == "favouriteAuthor"] | order(order asc){
+    name, "photo": photo{..., "lqip": asset->metadata.lqip}
+  }
+`);
+
 // The football-page singleton for a locale.
 export const FUTEBOL_PAGE_QUERY = defineQuery(`
   *[_type == "futebolPage" && language == $locale][0]{heading, intro, tagline, "seoTitle": seo.metaTitle, "seoDescription": seo.metaDescription, "seoImage": seo.ogImage.asset->url}

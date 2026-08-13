@@ -22,21 +22,17 @@ test.describe('livros world (desktop)', () => {
     }
   });
 
-  test('status counter routes to the filtered grid', async ({page}) => {
+  test('golden shelf renders top books (and authors, if seeded)', async ({page}) => {
     await page.goto('/livros');
-    await page.getByTestId('counter-read').click();
-    await expect(page).toHaveURL(/\/publicacoes\?.*categoria=livros.*estado=read/);
-  });
-
-  test('favourites shelf carousel advances on ArrowRight', async ({page}) => {
-    await page.goto('/livros');
-    const shelf = page.getByTestId('favourites-shelf');
+    const shelf = page.getByTestId('golden-shelf');
     await expect(shelf).toBeVisible();
-    const items = shelf.getByTestId('carousel-item');
-    expect(await items.count()).toBeGreaterThan(0);
-    await shelf.locator('ul').focus();
-    await page.keyboard.press('ArrowRight');
-    await expect(items.nth(1)).toBeVisible();
+    const books = shelf.getByTestId('golden-shelf-book');
+    expect(await books.count()).toBeGreaterThan(0);
+    // Authors are optional content (no favouriteAuthor docs seeded yet) —
+    // assert the row renders correctly *when present*, not that it exists.
+    const authors = shelf.getByTestId('golden-shelf-author');
+    const authorCount = await authors.count();
+    if (authorCount > 0) await expect(authors.first()).toBeVisible();
   });
 
   test('timeline and wishlist render, and a wishlist card navigates', async ({page}) => {

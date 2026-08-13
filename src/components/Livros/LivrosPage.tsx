@@ -5,15 +5,16 @@ import {buildMetadata} from '@/lib/seo';
 import {toLocale} from '@/lib/site';
 import {
   LIVROS_PAGE_QUERY, BOOK_STATS_QUERY, CURRENT_READS_QUERY,
-  WISHLIST_SPOTLIGHT_QUERY, READ_TIMELINE_QUERY
+  WISHLIST_SPOTLIGHT_QUERY, READ_TIMELINE_QUERY, FAVOURITE_AUTHORS_QUERY
 } from '@/sanity/queries';
 import {
-  pickSpotlight, zeroFillStats, aggregateBookStats, pickFavourites, collectCovers, type BookCard
+  pickSpotlight, zeroFillStats, aggregateBookStats, pickFavourites, collectCovers,
+  type BookCard, type FavouriteAuthor
 } from './livros';
 import {WorldTheme} from '@/components/ui/WorldTheme';
 import {LampHero} from './LampHero';
 import {ReadingLedger} from './ReadingLedger';
-import {FavouritesShelf} from './FavouritesShelf';
+import {GoldenShelf} from './GoldenShelf';
 import {BookTimeline} from './BookTimeline';
 import {Wishlist} from './Wishlist';
 import {CoverWall} from './CoverWall';
@@ -21,13 +22,14 @@ import {NextChapterCTA} from './NextChapterCTA';
 
 export async function LivrosPage({locale}: {locale: string}) {
   setRequestLocale(locale);
-  const [{data: pageData}, {data: statsData}, {data: reading}, {data: wishlist}, {data: read}] =
+  const [{data: pageData}, {data: statsData}, {data: reading}, {data: wishlist}, {data: read}, {data: favouriteAuthors}] =
     await Promise.all([
       sanityFetch({query: LIVROS_PAGE_QUERY, params: {locale}}),
       sanityFetch({query: BOOK_STATS_QUERY, params: {locale}}),
       sanityFetch({query: CURRENT_READS_QUERY, params: {locale}}),
       sanityFetch({query: WISHLIST_SPOTLIGHT_QUERY, params: {locale}}),
-      sanityFetch({query: READ_TIMELINE_QUERY, params: {locale}})
+      sanityFetch({query: READ_TIMELINE_QUERY, params: {locale}}),
+      sanityFetch({query: FAVOURITE_AUTHORS_QUERY})
     ]);
 
   const t = await getTranslations('Livros');
@@ -40,6 +42,7 @@ export async function LivrosPage({locale}: {locale: string}) {
   const ledger = aggregateBookStats(reads, stats);
   const favourites = pickFavourites(reads);
   const covers = collectCovers(reads);
+  const authors = (favouriteAuthors ?? []) as FavouriteAuthor[];
 
   const heading = page.heading ?? t('fallbackHeading');
   const lampPrompt = page.lampPrompt ?? t('fallbackLampPrompt');
@@ -71,12 +74,9 @@ export async function LivrosPage({locale}: {locale: string}) {
         />
       </section>
 
-      {!!favourites.length && (
-        <section className="mt-16">
-          <h2 className="mb-6 font-display text-2xl text-text">{t('shelfTitle')}</h2>
-          <FavouritesShelf books={favourites} label={t('shelfTitle')} />
-        </section>
-      )}
+      <section className="mt-16 max-w-[1043px] px-6">
+        <GoldenShelf title={t('shelfTitle')} books={favourites} authors={authors} />
+      </section>
 
       <section className="mt-16">
         <h2 className="mb-6 font-display text-2xl text-text">{t('timelineTitle')}</h2>

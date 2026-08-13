@@ -21,6 +21,13 @@ export type BookCard = {
   coverImage?: any;
 };
 
+// "A Estante Dourada" author card — Sanity image ref; rendered via urlFor.
+export type FavouriteAuthor = {
+  name: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  photo?: any;
+};
+
 export type Stats = Record<BookStatus, number>;
 
 export type Spotlight = {mode: 'reading' | 'wishlist' | 'empty'; books: BookCard[]};
@@ -51,12 +58,13 @@ export function aggregateBookStats(reads: BookCard[], stats: Stats): BookAggrega
 }
 
 // Input is the read books (READ_TIMELINE result).
-// Favourites shelf: hand-flagged books (favourite === true) preserving order;
-// fallback when none flagged = top-rated reads sorted by rating desc, capped at 6.
+// "A Estante Dourada" top books: hand-flagged books (favourite === true)
+// preserving order; fallback when none flagged = top-rated reads sorted by
+// rating desc. Capped at 5 either way — it's a "top 5", not a full shelf.
 export function pickFavourites(reads: BookCard[]): BookCard[] {
   const flagged = reads.filter((b) => b.favourite === true);
-  if (flagged.length) return flagged;
-  return reads.slice().sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)).slice(0, 6);
+  if (flagged.length) return flagged.slice(0, 5);
+  return reads.slice().sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)).slice(0, 5);
 }
 
 // Input is the read books (READ_TIMELINE result).
