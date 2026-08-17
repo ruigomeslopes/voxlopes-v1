@@ -58,14 +58,14 @@ function AuthorCard({author}: {author: FavouriteAuthor}) {
         background: 'linear-gradient(180deg, #4A3319 0%, #2A1D10 100%)'
       }}
     >
-      <div className="relative aspect-square w-full overflow-hidden rounded-sm">
+      <div className="relative aspect-square w-full overflow-hidden rounded-sm bg-black/30">
         {author.photo ? (
           <Image
             src={urlFor(author.photo).width(320).fit('max').auto('format').url()}
             alt={author.photo.alt ?? author.name}
             fill
             sizes="140px"
-            className="object-cover"
+            className="object-contain"
             placeholder={author.photo.lqip ? 'blur' : 'empty'}
             blurDataURL={author.photo.lqip ?? undefined}
           />
@@ -80,10 +80,14 @@ function AuthorCard({author}: {author: FavouriteAuthor}) {
 
 export function GoldenShelf({
   title,
+  subtitle,
+  authorsSubtitle,
   books,
   authors
 }: {
   title: string;
+  subtitle: string;
+  authorsSubtitle: string;
   books: BookCard[];
   authors: FavouriteAuthor[];
 }) {
@@ -91,10 +95,11 @@ export function GoldenShelf({
 
   return (
     <div data-testid="golden-shelf" className="px-6 py-8">
-      <h2 className="text-center font-display text-4xl italic text-text">{title}</h2>
+      <h2 className="text-center font-display text-4xl text-text">{title}</h2>
+      <p className="mt-4 text-center text-base uppercase tracking-wide text-text/85">{subtitle}</p>
 
       {!!books.length && (
-        <div className="mt-10">
+        <div className="mt-4">
           <div className="grid grid-cols-5 gap-3 sm:gap-5">
             {books.map((b) => (
               <BookCover key={b.slug} book={b} />
@@ -105,7 +110,8 @@ export function GoldenShelf({
       )}
 
       {!!authors.length && (
-        <div className="mt-14">
+        <div className="mt-8">
+          <p className="mb-4 text-center text-base uppercase tracking-wide text-text/85">{authorsSubtitle}</p>
           <div className="grid grid-cols-5 gap-3 sm:gap-5">
             {authors.map((a) => (
               <AuthorCard key={a.name} author={a} />

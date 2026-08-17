@@ -75,7 +75,13 @@ export async function LivrosPage({locale}: {locale: string}) {
       </section>
 
       <section className="mt-16 max-w-[1043px] px-6">
-        <GoldenShelf title={t('shelfTitle')} books={favourites} authors={authors} />
+        <GoldenShelf
+          title={t('shelfTitle')}
+          subtitle={t('shelfSubtitle')}
+          authorsSubtitle={t('authorsSubtitle')}
+          books={favourites}
+          authors={authors}
+        />
       </section>
 
       <section className="mt-16">
