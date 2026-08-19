@@ -2,7 +2,7 @@
 import {beforeEach, describe, expect, it} from 'vitest';
 import {
   pickSpotlight, zeroFillStats,
-  aggregateBookStats, pickFavourites, collectCovers,
+  aggregateBookStats, countDistinctAuthors, pickFavourites, collectCovers,
   type BookCard, type Stats
 } from './livros';
 import {LAMP_KEY, readLamp, writeLamp} from './livros';
@@ -27,14 +27,32 @@ describe('pickSpotlight', () => {
 });
 
 describe('aggregateBookStats', () => {
-  it('passes status counts through and sums pages over read books', () => {
-    const reads = [book({pages: 256}), book({pages: 100}), book({})]; // null-guarded → 0
-    const stats: Stats = {read: 3, reading: 2, wishlist: 1};
-    expect(aggregateBookStats(reads, stats)).toEqual({read: 3, reading: 2, wishlist: 1, pagesRead: 356});
+  it('passes status counts through, sums pages, and counts distinct authors over read books', () => {
+    const reads = [
+      book({pages: 256, author: 'Author A'}),
+      book({pages: 100, author: 'Author B'}),
+      book({author: 'Author A'}) // duplicate author, null-guarded pages → 0
+    ];
+    const stats: Stats = {read: 3, wishlist: 1};
+    expect(aggregateBookStats(reads, stats)).toEqual({read: 3, wishlist: 1, authorsRead: 2, pagesRead: 356});
   });
 
-  it('is zero pages for no reads', () => {
-    expect(aggregateBookStats([], {read: 0, reading: 0, wishlist: 0})).toEqual({read: 0, reading: 0, wishlist: 0, pagesRead: 0});
+  it('is zero pages/authors for no reads', () => {
+    expect(aggregateBookStats([], {read: 0, wishlist: 0})).toEqual({read: 0, wishlist: 0, authorsRead: 0, pagesRead: 0});
+  });
+});
+
+describe('countDistinctAuthors', () => {
+  it('counts each distinct author once', () => {
+    expect(countDistinctAuthors([book({author: 'A'}), book({author: 'B'}), book({author: 'A'})])).toBe(2);
+  });
+
+  it('ignores missing or blank authors', () => {
+    expect(countDistinctAuthors([book({author: 'A'}), book({}), book({author: '  '})])).toBe(1);
+  });
+
+  it('is zero for no books', () => {
+    expect(countDistinctAuthors([])).toBe(0);
   });
 });
 
@@ -82,11 +100,11 @@ describe('collectCovers', () => {
 
 describe('zeroFillStats', () => {
   it('passes through valid counts', () => {
-    expect(zeroFillStats({read: 5, reading: 2, wishlist: 3})).toEqual({read: 5, reading: 2, wishlist: 3});
+    expect(zeroFillStats({read: 5, wishlist: 3})).toEqual({read: 5, wishlist: 3});
   });
   it('coerces null/undefined/missing to 0', () => {
-    expect(zeroFillStats(null)).toEqual({read: 0, reading: 0, wishlist: 0});
-    expect(zeroFillStats({read: 4})).toEqual({read: 4, reading: 0, wishlist: 0});
+    expect(zeroFillStats(null)).toEqual({read: 0, wishlist: 0});
+    expect(zeroFillStats({read: 4})).toEqual({read: 4, wishlist: 0});
   });
 });
 

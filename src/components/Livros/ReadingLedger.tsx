@@ -4,22 +4,25 @@ import {useRef, useState} from 'react';
 import {odometerFrames} from '@/components/ui/Odometer';
 import type {BookAggregate} from './livros';
 
-type Labels = {read: string; reading: string; wishlist: string; pages: string};
+type Labels = {read: string; authorsRead: string; wishlist: string; pages: string};
 
 const ODOMETER_STEPS = 30;
 
-// Fixed (not theme-token) colours — same reasoning as the LampHero
-// nightstand's hardcoded wood tone: these are the vivid, high-contrast
-// values from the dark theme's --book-* tokens. The light-theme versions of
-// those tokens are tuned as *text* colour on a light page (darker, muted)
-// and fail contrast as a solid fill under the near-black pennant numerals —
-// verified: light-mode --book-wishlist (#5B43B8) is only ~2.6:1 against
-// near-black, well under WCAG AA, vs. ~8:1 with these fixed values.
+// Fixed hex, not the --book-* status tokens: this card no longer codes
+// status by colour (dropped per Rui's call — every review is of a *read*
+// book, so distinguishing "a ler"/"desejados" by colour here served no
+// purpose and clashed with the warm wood/amber of sections 1 and 3). All
+// four are shades of --accent-livros (#FFB347), stepping light→dark in the
+// same left-to-right order the pennants render in — a deliberate gradient,
+// not an arbitrary mix (Rui's explicit ask, after the first pass jumped
+// bright→mid→dark→mid). Each step's contrast against the near-black
+// pennant numeral (#161311) was computed, not eyeballed, staying well
+// above WCAG AA even at the darkest step: 10.4:1 / 7.7:1 / 6.1:1 / 4.85:1.
 const PENNANT_COLOR = {
-  read: '#FF8A3D',
-  reading: '#3DE07B',
-  wishlist: '#B69CFF',
-  pages: '#FFB347'
+  read: '#FFB347',
+  authorsRead: '#E0983F',
+  wishlist: '#C9862F',
+  pages: '#B37530'
 } as const;
 
 // One hanging "bookmark ribbon" stat — same count-up-on-scroll behaviour as
@@ -95,7 +98,7 @@ export function ReadingLedger({stats, labels, kicker}: {stats: BookAggregate; la
       </div>
       <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-8 sm:flex sm:items-start sm:justify-around">
         <Pennant value={stats.read} label={labels.read} color={PENNANT_COLOR.read} testId="ledger-read" />
-        <Pennant value={stats.reading} label={labels.reading} color={PENNANT_COLOR.reading} testId="ledger-reading" />
+        <Pennant value={stats.authorsRead} label={labels.authorsRead} color={PENNANT_COLOR.authorsRead} testId="ledger-authors-read" />
         <Pennant value={stats.wishlist} label={labels.wishlist} color={PENNANT_COLOR.wishlist} testId="ledger-wishlist" />
         <Pennant value={stats.pagesRead} label={labels.pages} color={PENNANT_COLOR.pages} testId="ledger-pages" />
       </div>

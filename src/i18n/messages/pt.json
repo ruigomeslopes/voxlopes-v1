@@ -98,7 +98,7 @@
     "ledgerTitle": "Livros em números",
     "stat": {
       "read": "lidos",
-      "reading": "a ler",
+      "authorsRead": "autores lidos",
       "wishlist": "desejados",
       "pages": "páginas devoradas"
     },

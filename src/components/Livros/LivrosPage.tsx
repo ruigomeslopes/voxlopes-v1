@@ -69,7 +69,7 @@ export async function LivrosPage({locale}: {locale: string}) {
       <section className="mt-16 max-w-[1043px] px-6">
         <ReadingLedger
           stats={ledger}
-          labels={{read: t('stat.read'), reading: t('stat.reading'), wishlist: t('stat.wishlist'), pages: t('stat.pages')}}
+          labels={{read: t('stat.read'), authorsRead: t('stat.authorsRead'), wishlist: t('stat.wishlist'), pages: t('stat.pages')}}
           kicker={t('ledgerTitle')}
         />
       </section>

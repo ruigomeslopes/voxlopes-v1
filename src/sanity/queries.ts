@@ -81,7 +81,6 @@ export const LIVROS_PAGE_QUERY = defineQuery(`
 // Book counts per status for a locale (one article per book per locale).
 export const BOOK_STATS_QUERY = defineQuery(`{
   "read": count(*[_type == "article" && category == "livros" && language == $locale && bookMeta.status == "read"]),
-  "reading": count(*[_type == "article" && category == "livros" && language == $locale && bookMeta.status == "reading"]),
   "wishlist": count(*[_type == "article" && category == "livros" && language == $locale && bookMeta.status == "wishlist"])
 }`);
 

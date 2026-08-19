@@ -17,7 +17,7 @@ test.describe('livros world (desktop)', () => {
   test('ledger renders four odometers', async ({page}) => {
     await page.goto('/livros');
     await expect(page.getByTestId('reading-ledger')).toBeVisible();
-    for (const id of ['ledger-read', 'ledger-reading', 'ledger-wishlist', 'ledger-pages']) {
+    for (const id of ['ledger-read', 'ledger-authors-read', 'ledger-wishlist', 'ledger-pages']) {
       await expect(page.getByTestId(id)).toBeVisible();
     }
   });

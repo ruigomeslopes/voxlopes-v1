@@ -98,7 +98,7 @@
     "ledgerTitle": "Books, in numbers",
     "stat": {
       "read": "read",
-      "reading": "reading",
+      "authorsRead": "authors read",
       "wishlist": "wishlist",
       "pages": "pages devoured"
     },

@@ -29,7 +29,7 @@ export type FavouriteAuthor = {
   photo?: any;
 };
 
-export type Stats = Record<BookStatus, number>;
+export type Stats = Record<'read' | 'wishlist', number>;
 
 export type Spotlight = {mode: 'reading' | 'wishlist' | 'empty'; books: BookCard[]};
 
@@ -45,17 +45,24 @@ export function pickSpotlight(reading: BookCard[], wishlist: BookCard[]): Spotli
 export function zeroFillStats(raw: any): Stats {
   return {
     read: Number(raw?.read) || 0,
-    reading: Number(raw?.reading) || 0,
     wishlist: Number(raw?.wishlist) || 0
   };
 }
 
-export type BookAggregate = {read: number; reading: number; wishlist: number; pagesRead: number};
+// Distinct authors among the read books — recomputed from the same list as
+// pagesRead, so it grows alongside "Lidos" automatically as books are added.
+export function countDistinctAuthors(reads: BookCard[]): number {
+  const authors = new Set(reads.map((b) => b.author?.trim()).filter((a): a is string => !!a));
+  return authors.size;
+}
 
-// Ledger stats over the already-read-filtered list (READ_TIMELINE). pagesRead = Σ pages.
+export type BookAggregate = {read: number; wishlist: number; authorsRead: number; pagesRead: number};
+
+// Ledger stats over the already-read-filtered list (READ_TIMELINE). pagesRead
+// = Σ pages, authorsRead = count of distinct authors among them.
 export function aggregateBookStats(reads: BookCard[], stats: Stats): BookAggregate {
   const pagesRead = reads.reduce((sum, b) => sum + (Number(b.pages) || 0), 0);
-  return {...stats, pagesRead};
+  return {...stats, authorsRead: countDistinctAuthors(reads), pagesRead};
 }
 
 // Input is the read books (READ_TIMELINE result).
