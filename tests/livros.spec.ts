@@ -28,11 +28,21 @@ test.describe('livros world (desktop)', () => {
     await expect(shelf).toBeVisible();
     const books = shelf.getByTestId('golden-shelf-book');
     expect(await books.count()).toBeGreaterThan(0);
-    // Authors are optional content (no favouriteAuthor docs seeded yet) —
-    // assert the row renders correctly *when present*, not that it exists.
+    // Authors are optional content — assert the row renders correctly
+    // *when present*, not that it exists (schema-level optionality).
     const authors = shelf.getByTestId('golden-shelf-author');
     const authorCount = await authors.count();
     if (authorCount > 0) await expect(authors.first()).toBeVisible();
+  });
+
+  test('hovering an author photo reveals their favourite book', async ({page}) => {
+    await page.goto('/livros');
+    const favourite = page.getByTestId('golden-shelf').getByTestId('golden-shelf-author-favourite').first();
+    const count = await favourite.count();
+    test.skip(count === 0, 'no favouriteAuthor doc has a favouriteBookTitle seeded');
+    await expect(favourite).toHaveCSS('opacity', '0');
+    await favourite.locator('..').hover();
+    await expect(favourite).toHaveCSS('opacity', '1');
   });
 
   test('timeline and wishlist render, and a wishlist card navigates', async ({page}) => {

@@ -57,10 +57,10 @@ describe('pickFavourites', () => {
     expect(r.map((b) => b.slug)).toEqual(['hi', 'mid', 'lo']);
   });
 
-  it('caps the fallback at the top-6 by rating, in order', () => {
+  it('caps the fallback at the top-5 by rating, in order', () => {
     const many = Array.from({length: 9}, (_, i) => book({slug: `s${i}`, rating: i}));
     const r = pickFavourites(many);
-    expect(r.map((b) => b.slug)).toEqual(['s8', 's7', 's6', 's5', 's4', 's3']);
+    expect(r.map((b) => b.slug)).toEqual(['s8', 's7', 's6', 's5', 's4']);
   });
 });
 

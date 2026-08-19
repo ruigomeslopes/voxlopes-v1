@@ -24,6 +24,7 @@ export type BookCard = {
 // "A Estante Dourada" author card — Sanity image ref; rendered via urlFor.
 export type FavouriteAuthor = {
   name: string;
+  favouriteBookTitle?: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   photo?: any;
 };

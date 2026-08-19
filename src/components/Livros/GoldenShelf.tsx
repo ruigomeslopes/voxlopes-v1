@@ -48,7 +48,7 @@ function BookCover({book}: {book: BookCard}) {
 // same reasoning as the reading-ledger pennants: a solid material colour,
 // not UI chrome that should swap with light/dark theme) so the row visibly
 // differs from the plain book covers above it, per the reference mockup.
-function AuthorCard({author}: {author: FavouriteAuthor}) {
+function AuthorCard({author, favouriteKicker}: {author: FavouriteAuthor; favouriteKicker: string}) {
   return (
     <div
       data-testid="golden-shelf-author"
@@ -58,7 +58,11 @@ function AuthorCard({author}: {author: FavouriteAuthor}) {
         background: 'linear-gradient(180deg, #4A3319 0%, #2A1D10 100%)'
       }}
     >
-      <div className="relative aspect-square w-full overflow-hidden rounded-sm bg-black/30">
+      <div
+        tabIndex={author.favouriteBookTitle ? 0 : undefined}
+        aria-label={author.favouriteBookTitle ? `${favouriteKicker}: ${author.favouriteBookTitle}` : undefined}
+        className="group relative aspect-square w-full overflow-hidden rounded-sm bg-black/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      >
         {author.photo ? (
           <Image
             src={urlFor(author.photo).width(320).fit('max').auto('format').url()}
@@ -72,6 +76,17 @@ function AuthorCard({author}: {author: FavouriteAuthor}) {
         ) : (
           <div aria-hidden className="h-full w-full bg-surface-2" />
         )}
+        {author.favouriteBookTitle && (
+          <div
+            data-testid="golden-shelf-author-favourite"
+            aria-hidden
+            className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 px-2 text-center opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
+            style={{background: 'radial-gradient(circle, rgba(0,0,0,0.82) 45%, rgba(0,0,0,0.92) 100%)'}}
+          >
+            <p className="text-[10px] font-semibold uppercase tracking-widest text-white/70">{favouriteKicker}</p>
+            <p className="font-display text-sm italic text-white">{author.favouriteBookTitle}</p>
+          </div>
+        )}
       </div>
       <p className="text-center text-sm text-text">{author.name}</p>
     </div>
@@ -82,12 +97,14 @@ export function GoldenShelf({
   title,
   subtitle,
   authorsSubtitle,
+  favouriteKicker,
   books,
   authors
 }: {
   title: string;
   subtitle: string;
   authorsSubtitle: string;
+  favouriteKicker: string;
   books: BookCard[];
   authors: FavouriteAuthor[];
 }) {
@@ -114,7 +131,7 @@ export function GoldenShelf({
           <p className="mb-4 text-center text-base uppercase tracking-wide text-text/85">{authorsSubtitle}</p>
           <div className="grid grid-cols-5 gap-3 sm:gap-5">
             {authors.map((a) => (
-              <AuthorCard key={a.name} author={a} />
+              <AuthorCard key={a.name} author={a} favouriteKicker={favouriteKicker} />
             ))}
           </div>
           <Shelf />

@@ -120,7 +120,7 @@ export const READ_TIMELINE_QUERY = defineQuery(`
 // Top-5 favourite authors for "A Estante Dourada" — locale-neutral, no $locale param.
 export const FAVOURITE_AUTHORS_QUERY = defineQuery(`
   *[_type == "favouriteAuthor"] | order(order asc){
-    name, "photo": photo{..., "lqip": asset->metadata.lqip}
+    name, favouriteBookTitle, "photo": photo{..., "lqip": asset->metadata.lqip}
   }
 `);
 

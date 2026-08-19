@@ -79,6 +79,7 @@ export async function LivrosPage({locale}: {locale: string}) {
           title={t('shelfTitle')}
           subtitle={t('shelfSubtitle')}
           authorsSubtitle={t('authorsSubtitle')}
+          favouriteKicker={t('favouriteKicker')}
           books={favourites}
           authors={authors}
         />
