@@ -35,13 +35,17 @@ function titleFontSize(title: string): number {
 
 function YearPost({year, countLabel}: {year: number; countLabel: string}) {
   return (
-    <div aria-hidden data-testid="timeline-year-marker" data-year={year} className="flex shrink-0 flex-col items-center" style={{height: COLUMN_HEIGHT}}>
+    <div data-testid="timeline-year-marker" data-year={year} className="flex shrink-0 flex-col items-center" style={{height: COLUMN_HEIGHT}}>
       <div className="flex flex-col items-center justify-end whitespace-nowrap" style={{height: POST_BLOCK}}>
-        <span className="font-mono-hud text-3xl leading-none font-bold text-accent-livros">{year}</span>
+        {/* Not aria-hidden, unlike the connector/dot below — a real,
+            screen-reader-visible year heading, same intent as the h3 the
+            old vertical BookTimeline rendered per year. Not focusable (it
+            isn't interactive), but still announced as it's encountered. */}
+        <h3 className="font-mono-hud text-3xl leading-none font-bold text-accent-livros">{year}</h3>
         <span className="mt-1.5 font-mono-hud text-[10px] uppercase tracking-widest text-text-muted">{countLabel}</span>
       </div>
-      <span className="w-px" style={{height: CONNECTOR, background: 'color-mix(in srgb, var(--accent-livros) 70%, transparent)'}} />
-      <span className="size-2 rounded-full" style={{background: 'var(--accent-livros)', boxShadow: '0 0 8px 2px color-mix(in srgb, var(--accent-livros) 70%, transparent)'}} />
+      <span aria-hidden className="w-px" style={{height: CONNECTOR, background: 'color-mix(in srgb, var(--accent-livros) 70%, transparent)'}} />
+      <span aria-hidden className="size-2 rounded-full" style={{background: 'var(--accent-livros)', boxShadow: '0 0 8px 2px color-mix(in srgb, var(--accent-livros) 70%, transparent)'}} />
     </div>
   );
 }
