@@ -35,7 +35,7 @@ function titleFontSize(title: string): number {
 
 function YearPost({year, countLabel}: {year: number; countLabel: string}) {
   return (
-    <div aria-hidden className="flex shrink-0 flex-col items-center" style={{height: COLUMN_HEIGHT}}>
+    <div aria-hidden data-testid="timeline-year-marker" data-year={year} className="flex shrink-0 flex-col items-center" style={{height: COLUMN_HEIGHT}}>
       <div className="flex flex-col items-center justify-end whitespace-nowrap" style={{height: POST_BLOCK}}>
         <span className="font-mono-hud text-3xl leading-none font-bold text-accent-livros">{year}</span>
         <span className="mt-1.5 font-mono-hud text-[10px] uppercase tracking-widest text-text-muted">{countLabel}</span>
@@ -90,7 +90,7 @@ function Spine({book, color, width, finishedLabel, labels}: {book: BookCard; col
 export function ReadingTimeline({groups, emptyLabel, labels}: {groups: TimelineGroup[]; emptyLabel: string; labels: TimelineLabels}) {
   const format = useFormatter();
   const trackRef = useRef<HTMLDivElement>(null);
-  const drag = useRef({down: false, startX: 0, startScroll: 0, moved: false});
+  const drag = useRef({down: false, startX: 0, startScroll: 0, moved: false, pointerId: 0});
 
   if (!groups.length) return <p className="text-text-muted" data-testid="timeline-empty">{emptyLabel}</p>;
 
@@ -100,19 +100,26 @@ export function ReadingTimeline({groups, emptyLabel, labels}: {groups: TimelineG
 
   function onPointerDown(e: React.PointerEvent) {
     if (e.pointerType !== 'mouse' || !trackRef.current) return;
-    drag.current = {down: true, startX: e.clientX, startScroll: trackRef.current.scrollLeft, moved: false};
-    trackRef.current.setPointerCapture(e.pointerId);
+    drag.current = {down: true, startX: e.clientX, startScroll: trackRef.current.scrollLeft, moved: false, pointerId: e.pointerId};
   }
 
   function onPointerMove(e: React.PointerEvent) {
     if (!drag.current.down || !trackRef.current) return;
     const dx = e.clientX - drag.current.startX;
-    if (Math.abs(dx) > DRAG_THRESHOLD) drag.current.moved = true;
-    trackRef.current.scrollLeft = drag.current.startScroll - dx;
+    if (!drag.current.moved && Math.abs(dx) > DRAG_THRESHOLD) {
+      drag.current.moved = true;
+      // Only capture once a real drag is confirmed — capturing on every
+      // plain pointerdown (even a simple click, zero movement) redirects
+      // the browser's synthesized click target to the capturing element,
+      // silently breaking a spine's Link navigation on an ordinary click.
+      trackRef.current.setPointerCapture(drag.current.pointerId);
+    }
+    if (drag.current.moved) trackRef.current.scrollLeft = drag.current.startScroll - dx;
   }
 
   function onPointerUp(e: React.PointerEvent) {
     if (drag.current.moved) {
+      trackRef.current?.releasePointerCapture(drag.current.pointerId);
       // A real drag happened — swallow the click that would otherwise fire
       // on release and navigate the spine underneath the cursor.
       const el = e.target as HTMLElement;

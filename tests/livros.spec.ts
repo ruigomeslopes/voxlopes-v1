@@ -45,9 +45,43 @@ test.describe('livros world (desktop)', () => {
     await expect(favourite).toHaveCSS('opacity', '1');
   });
 
-  test('timeline and wishlist render, and a wishlist card navigates', async ({page}) => {
+  test('reading timeline renders year markers newest-first, and a spine navigates', async ({page}) => {
     await page.goto('/livros');
-    await expect(page.getByTestId('book-timeline')).toBeVisible();
+    const timeline = page.getByTestId('reading-timeline');
+    await expect(timeline).toBeVisible();
+    const years = await timeline.getByTestId('timeline-year-marker').evaluateAll((els) => els.map((el) => Number(el.getAttribute('data-year'))));
+    expect(years.length).toBeGreaterThan(1);
+    expect(years).toEqual([...years].sort((a, b) => b - a));
+    await timeline.getByTestId('timeline-spine').first().click();
+    await expect(page).toHaveURL(/\/livros\//);
+  });
+
+  test('hovering a spine with data reveals title, rating and finished date', async ({page}) => {
+    await page.goto('/livros');
+    const withData = page.locator('[data-testid="reading-timeline"] [data-testid="timeline-spine"][aria-label*="·"]');
+    const count = await withData.count();
+    test.skip(count === 0, 'no read book has both a rating and a finished date seeded');
+    const reveal = withData.first().getByTestId('timeline-spine-reveal');
+    await expect(reveal).toHaveCSS('opacity', '0');
+    await withData.first().hover();
+    await expect(reveal).toHaveCSS('opacity', '1');
+  });
+
+  test('ArrowRight/ArrowLeft move focus between timeline spines', async ({page}) => {
+    await page.goto('/livros');
+    const spines = page.getByTestId('reading-timeline').getByTestId('timeline-spine');
+    await spines.first().focus();
+    const firstLabel = await spines.first().getAttribute('aria-label');
+    await page.keyboard.press('ArrowRight');
+    await expect(spines.nth(1)).toBeFocused();
+    const secondLabel = await spines.nth(1).getAttribute('aria-label');
+    expect(secondLabel).not.toBe(firstLabel);
+    await page.keyboard.press('ArrowLeft');
+    await expect(spines.first()).toBeFocused();
+  });
+
+  test('wishlist renders and a wishlist card navigates', async ({page}) => {
+    await page.goto('/livros');
     await expect(page.getByTestId('wishlist-grid')).toBeVisible();
     await page.getByTestId('wishlist-card').first().click();
     await expect(page).toHaveURL(/\/livros\//);
