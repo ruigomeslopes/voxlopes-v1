@@ -1,16 +1,28 @@
 'use client';
 
+import {useRef} from 'react';
+import {useFormatter} from 'next-intl';
 import {Link} from '@/i18n/navigation';
+import {StarRating} from '@/components/ui/StarRating';
 import {spineWidth, assignSpineColors, type BookCard} from './livros';
 
 export type TimelineGroup = {year: number; countLabel: string; items: BookCard[]};
+type TimelineLabels = {finished: string};
 
 const SPINE_HEIGHT = 208;
 const SPINE_BOUNDS = {min: 64, max: 132};
 const POST_BLOCK = 60;
 const CONNECTOR = 20;
 const ROD_TOP = POST_BLOCK + CONNECTOR;
-const COLUMN_HEIGHT = ROD_TOP + CONNECTOR + SPINE_HEIGHT;
+// `overflow-x-auto` on the scroll track forces the browser to also clip
+// vertically (a non-`visible` overflow-x turns overflow-y from its default
+// `visible` into `auto` per the CSS overflow spec) — an absolutely
+// positioned hover card below the spine would silently get clipped unless
+// real flow-height is reserved for it here, in every column, so the track's
+// own auto-height already includes room for it.
+const TOOLTIP_RESERVE = 100;
+const COLUMN_HEIGHT = ROD_TOP + CONNECTOR + SPINE_HEIGHT + TOOLTIP_RESERVE;
+const DRAG_THRESHOLD = 4;
 
 // Vertical book-spine title, auto-fit to the fixed spine height: longer
 // titles need smaller print to fit, same as a real book spine. A per-
@@ -34,7 +46,10 @@ function YearPost({year, countLabel}: {year: number; countLabel: string}) {
   );
 }
 
-function Spine({book, color, width}: {book: BookCard; color: string; width: number}) {
+function Spine({book, color, width, finishedLabel, labels}: {book: BookCard; color: string; width: number; finishedLabel: string | null; labels: TimelineLabels}) {
+  const ratingText = book.rating ? `${book.rating}/5` : null;
+  const details = [ratingText, finishedLabel ? `${labels.finished} ${finishedLabel}` : null].filter(Boolean).join(' · ');
+
   return (
     <div className="flex shrink-0 flex-col items-center" style={{height: COLUMN_HEIGHT}}>
       <div style={{height: ROD_TOP}} aria-hidden />
@@ -42,7 +57,8 @@ function Spine({book, color, width}: {book: BookCard; color: string; width: numb
       <Link
         href={{pathname: '/livros/[slug]', params: {slug: book.slug}}}
         data-testid="timeline-spine"
-        className="relative flex items-center justify-center overflow-hidden rounded-t-sm shadow-lg ring-1 ring-black/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        aria-label={details ? `${book.title} — ${details}` : book.title}
+        className="group relative flex items-center justify-center overflow-visible rounded-t-sm shadow-lg ring-1 ring-black/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         style={{width, height: SPINE_HEIGHT, background: color}}
       >
         <span
@@ -51,20 +67,87 @@ function Spine({book, color, width}: {book: BookCard; color: string; width: numb
         >
           {book.title}
         </span>
+        {details && (
+          <div
+            aria-hidden
+            data-testid="timeline-spine-reveal"
+            className="pointer-events-none absolute top-full left-1/2 z-10 mt-2 w-max max-w-[180px] -translate-x-1/2 rounded-lg border border-border bg-surface px-3 py-2 text-center opacity-0 shadow-xl transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
+          >
+            <p className="font-display text-sm text-text">{book.title}</p>
+            {ratingText && (
+              <p className="mt-1 text-accent-livros">
+                <StarRating rating={book.rating} showEmpty={false} />
+              </p>
+            )}
+            {finishedLabel && <p className="mt-1 font-mono-hud text-[10px] uppercase tracking-widest text-text-muted">{finishedLabel}</p>}
+          </div>
+        )}
       </Link>
     </div>
   );
 }
 
-export function ReadingTimeline({groups, emptyLabel}: {groups: TimelineGroup[]; emptyLabel: string}) {
+export function ReadingTimeline({groups, emptyLabel, labels}: {groups: TimelineGroup[]; emptyLabel: string; labels: TimelineLabels}) {
+  const format = useFormatter();
+  const trackRef = useRef<HTMLDivElement>(null);
+  const drag = useRef({down: false, startX: 0, startScroll: 0, moved: false});
+
   if (!groups.length) return <p className="text-text-muted" data-testid="timeline-empty">{emptyLabel}</p>;
 
   const flatBooks = groups.flatMap((g) => g.items);
   const colors = assignSpineColors(flatBooks);
   const colorBySlug = new Map(flatBooks.map((b, i) => [b.slug, colors[i]]));
 
+  function onPointerDown(e: React.PointerEvent) {
+    if (e.pointerType !== 'mouse' || !trackRef.current) return;
+    drag.current = {down: true, startX: e.clientX, startScroll: trackRef.current.scrollLeft, moved: false};
+    trackRef.current.setPointerCapture(e.pointerId);
+  }
+
+  function onPointerMove(e: React.PointerEvent) {
+    if (!drag.current.down || !trackRef.current) return;
+    const dx = e.clientX - drag.current.startX;
+    if (Math.abs(dx) > DRAG_THRESHOLD) drag.current.moved = true;
+    trackRef.current.scrollLeft = drag.current.startScroll - dx;
+  }
+
+  function onPointerUp(e: React.PointerEvent) {
+    if (drag.current.moved) {
+      // A real drag happened — swallow the click that would otherwise fire
+      // on release and navigate the spine underneath the cursor.
+      const el = e.target as HTMLElement;
+      const suppress = (ev: MouseEvent) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+      };
+      el.addEventListener('click', suppress, {capture: true, once: true});
+    }
+    drag.current.down = false;
+  }
+
+  function onKeyDown(e: React.KeyboardEvent) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const track = trackRef.current;
+    if (!track) return;
+    const spines = Array.from(track.querySelectorAll<HTMLElement>('[data-testid="timeline-spine"]'));
+    const currentIndex = spines.indexOf(document.activeElement as HTMLElement);
+    if (currentIndex === -1) return;
+    e.preventDefault();
+    const nextIndex = e.key === 'ArrowRight' ? Math.min(currentIndex + 1, spines.length - 1) : Math.max(currentIndex - 1, 0);
+    spines[nextIndex]?.focus();
+    spines[nextIndex]?.scrollIntoView({block: 'nearest', inline: 'center', behavior: 'smooth'});
+  }
+
   return (
-    <div data-testid="reading-timeline" className="overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div
+      ref={trackRef}
+      data-testid="reading-timeline"
+      className="cursor-grab overflow-x-auto pb-4 active:cursor-grabbing [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onKeyDown={onKeyDown}
+    >
       <div className="relative flex items-start gap-3 px-2">
         <div aria-hidden className="pointer-events-none absolute inset-x-0" style={{top: ROD_TOP}}>
           <div
@@ -80,7 +163,14 @@ export function ReadingTimeline({groups, emptyLabel}: {groups: TimelineGroup[]; 
           <div key={group.year || 'undated'} className="flex shrink-0 items-start gap-3">
             {group.year > 0 && <YearPost year={group.year} countLabel={group.countLabel} />}
             {group.items.map((book) => (
-              <Spine key={book.slug} book={book} color={colorBySlug.get(book.slug)!} width={spineWidth(book.pages, SPINE_BOUNDS)} />
+              <Spine
+                key={book.slug}
+                book={book}
+                color={colorBySlug.get(book.slug)!}
+                width={spineWidth(book.pages, SPINE_BOUNDS)}
+                finishedLabel={book.finishedDate ? format.dateTime(new Date(book.finishedDate), {year: 'numeric', month: 'long', day: 'numeric'}) : null}
+                labels={labels}
+              />
             ))}
           </div>
         ))}

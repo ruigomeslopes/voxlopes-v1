@@ -109,6 +109,7 @@
     "timelineTitle": "Reading journal",
     "timelineHint": "Drag right to travel back in time.",
     "timelineYearCount": "{count, plural, one {# book} other {# books}}",
+    "timelineFinished": "Finished on",
     "emptyTimeline": "No reviews published yet.",
     "wishlistTitle": "To read",
     "wishlistBadge": "wishlist",

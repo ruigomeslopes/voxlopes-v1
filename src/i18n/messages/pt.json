@@ -109,6 +109,7 @@
     "timelineTitle": "Diário de leitura",
     "timelineHint": "Arrasta para a direita e viaja no tempo.",
     "timelineYearCount": "{count, plural, one {# livro} other {# livros}}",
+    "timelineFinished": "Terminado em",
     "emptyTimeline": "Ainda sem reviews publicadas.",
     "wishlistTitle": "Por ler",
     "wishlistBadge": "desejado",
