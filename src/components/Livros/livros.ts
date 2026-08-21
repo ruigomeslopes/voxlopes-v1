@@ -94,6 +94,78 @@ export function collectCovers(reads: BookCard[]): Capture[] {
   return out;
 }
 
+const SPINE_PAGE_SCALE_MIN = 60;
+const SPINE_PAGE_SCALE_MAX = 700;
+
+// Reading-timeline spine width, scaled from page count between a fixed
+// min/max — never unbounded (a 900-page book shouldn't dwarf the row, a
+// pamphlet shouldn't vanish). Missing/zero pages fall back to the midpoint.
+export function spineWidth(pages: number | undefined, bounds: {min: number; max: number}): number {
+  const {min, max} = bounds;
+  const p = Number(pages) || 0;
+  if (p <= 0) return Math.round((min + max) / 2);
+  const t = Math.min(1, Math.max(0, (p - SPINE_PAGE_SCALE_MIN) / (SPINE_PAGE_SCALE_MAX - SPINE_PAGE_SCALE_MIN)));
+  return Math.round(min + t * (max - min));
+}
+
+function hashString(s: string): number {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+
+type SpineHsl = {hue: number; saturation: number; lightness: number};
+
+// Deterministic per-book HSL — same seed always produces the same triple.
+// Saturation/lightness stay in a bounded dark, moody "jewel tone" band
+// (any hue: amber, wine, teal, navy — matching the shared mockup) rather
+// than a small fixed palette, so 20+ books have effectively no ceiling on
+// distinct colours; a small fixed list mathematically can't avoid repeats
+// once book count exceeds palette size.
+function spineHsl(seed: string): SpineHsl {
+  const hash = hashString(seed);
+  return {
+    hue: hash % 360,
+    saturation: 35 + (Math.floor(hash / 360) % 20),
+    lightness: 28 + (Math.floor(hash / 7200) % 14)
+  };
+}
+
+function toCss({hue, saturation, lightness}: SpineHsl): string {
+  return `hsl(${hue} ${saturation}% ${lightness}%)`;
+}
+
+// Same book (by slug) always gets the same spine colour.
+export function spineColor(seed: string): string {
+  return toCss(spineHsl(seed));
+}
+
+function hueDistance(a: number, b: number): number {
+  const d = Math.abs(a - b);
+  return Math.min(d, 360 - d);
+}
+
+const HUE_COLLISION_THRESHOLD = 20;
+
+// Assigns a spineColor per book, in order; if a book's colour would sit too
+// close in hue to the immediately preceding one, deterministically re-hashes
+// with a salt (not Math.random()) so the pair separates — "never repeat the
+// colour of the previous book in the row", without breaking the "same book,
+// same colour" guarantee for every other book on the page.
+export function assignSpineColors(books: BookCard[]): string[] {
+  const colors: string[] = [];
+  let prevHue: number | null = null;
+  for (const book of books) {
+    let hsl = spineHsl(book.slug);
+    if (prevHue !== null && hueDistance(hsl.hue, prevHue) < HUE_COLLISION_THRESHOLD) {
+      hsl = spineHsl(`${book.slug}:alt`);
+    }
+    colors.push(toCss(hsl));
+    prevHue = hsl.hue;
+  }
+  return colors;
+}
+
 export const LAMP_KEY = 'voxlopes:lamp';
 
 export function readLamp(): boolean {

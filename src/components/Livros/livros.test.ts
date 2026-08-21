@@ -3,6 +3,7 @@ import {beforeEach, describe, expect, it} from 'vitest';
 import {
   pickSpotlight, zeroFillStats,
   aggregateBookStats, countDistinctAuthors, pickFavourites, collectCovers,
+  spineWidth, spineColor, assignSpineColors,
   type BookCard, type Stats
 } from './livros';
 import {LAMP_KEY, readLamp, writeLamp} from './livros';
@@ -95,6 +96,96 @@ describe('collectCovers', () => {
   it('falls back to the bare title when there is no author', () => {
     const r = collectCovers([book({title: 'Solo', coverImage: {asset: {_ref: 'x'}}})]);
     expect(r[0].alt).toBe('Solo');
+  });
+});
+
+describe('spineWidth', () => {
+  const bounds = {min: 64, max: 140};
+
+  it('clamps at the thin end', () => {
+    expect(spineWidth(20, bounds)).toBe(bounds.min);
+  });
+
+  it('clamps at the thick end', () => {
+    expect(spineWidth(2000, bounds)).toBe(bounds.max);
+  });
+
+  it('scales in between', () => {
+    const w = spineWidth(380, bounds);
+    expect(w).toBeGreaterThan(bounds.min);
+    expect(w).toBeLessThan(bounds.max);
+  });
+
+  it('falls back to the midpoint for missing/zero pages', () => {
+    expect(spineWidth(undefined, bounds)).toBe(Math.round((bounds.min + bounds.max) / 2));
+    expect(spineWidth(0, bounds)).toBe(Math.round((bounds.min + bounds.max) / 2));
+  });
+});
+
+describe('spineColor', () => {
+  it('is deterministic — same seed, same colour, every time', () => {
+    expect(spineColor('harry-quebert')).toBe(spineColor('harry-quebert'));
+  });
+
+  it('spans a real spread of hues, not one collapsed value', () => {
+    const seeds = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+    const hues = new Set(seeds.map((s) => spineColor(s).match(/hsl\((\d+)/)?.[1]));
+    expect(hues.size).toBeGreaterThan(1);
+  });
+
+  it('stays within the bounded moody saturation/lightness band', () => {
+    for (const seed of ['x', 'y', 'z', 'harry-quebert', 'mrs-dalloway']) {
+      const [, , sat, light] = spineColor(seed).match(/hsl\((\d+) (\d+)% (\d+)%\)/) ?? [];
+      expect(Number(sat)).toBeGreaterThanOrEqual(35);
+      expect(Number(sat)).toBeLessThan(55);
+      expect(Number(light)).toBeGreaterThanOrEqual(28);
+      expect(Number(light)).toBeLessThan(42);
+    }
+  });
+});
+
+describe('assignSpineColors', () => {
+  it('gives the same book the same colour as spineColor alone would, when there is no collision', () => {
+    // Search for two seeds whose raw hues are provably far apart, so this
+    // test isn't at the mercy of an arbitrary pair happening to collide.
+    const hueOf = (s: string) => Number(spineColor(s).match(/hsl\((\d+)/)?.[1]);
+    const seedA = 'book-a';
+    const hueA = hueOf(seedA);
+    let seedB = 'book-b-0';
+    for (let i = 0; i < 500; i++) {
+      const candidate = `book-b-${i}`;
+      const d = Math.abs(hueOf(candidate) - hueA);
+      if (Math.min(d, 360 - d) >= 20) {
+        seedB = candidate;
+        break;
+      }
+    }
+    const colors = assignSpineColors([book({slug: seedA}), book({slug: seedB})]);
+    expect(colors[0]).toBe(spineColor(seedA));
+    expect(colors[1]).toBe(spineColor(seedB));
+  });
+
+  it('nudges a colour that collides in hue with the immediately preceding one', () => {
+    // Craft two slugs whose raw spineColor hues land within the collision
+    // threshold, and confirm the second one is reassigned, not repeated.
+    let seedA = 'seed-a';
+    let seedB = 'seed-b';
+    for (let i = 0; i < 500; i++) {
+      const hueA = Number(spineColor(seedA).match(/hsl\((\d+)/)?.[1]);
+      const hueB = Number(spineColor(`${i}`).match(/hsl\((\d+)/)?.[1]);
+      const d = Math.abs(hueA - hueB);
+      if (Math.min(d, 360 - d) < 20) {
+        seedB = `${i}`;
+        break;
+      }
+    }
+    const colors = assignSpineColors([book({slug: seedA}), book({slug: seedB})]);
+    expect(colors[1]).not.toBe(spineColor(seedB));
+  });
+
+  it('is a pure function of the input order — same books in, same colours out', () => {
+    const books = [book({slug: 'a'}), book({slug: 'b'}), book({slug: 'c'})];
+    expect(assignSpineColors(books)).toEqual(assignSpineColors(books));
   });
 });
 
