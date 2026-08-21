@@ -11,11 +11,12 @@ import {
   pickSpotlight, zeroFillStats, aggregateBookStats, pickFavourites, collectCovers,
   type BookCard, type FavouriteAuthor
 } from './livros';
+import {groupByYear} from '@/lib/groupByYear';
 import {WorldTheme} from '@/components/ui/WorldTheme';
 import {LampHero} from './LampHero';
 import {ReadingLedger} from './ReadingLedger';
 import {GoldenShelf} from './GoldenShelf';
-import {BookTimeline} from './BookTimeline';
+import {ReadingTimeline} from './ReadingTimeline';
 import {Wishlist} from './Wishlist';
 import {CoverWall} from './CoverWall';
 import {NextChapterCTA} from './NextChapterCTA';
@@ -43,6 +44,8 @@ export async function LivrosPage({locale}: {locale: string}) {
   const favourites = pickFavourites(reads);
   const covers = collectCovers(reads);
   const authors = (favouriteAuthors ?? []) as FavouriteAuthor[];
+  const timelineGroups = groupByYear(reads, (b) => b.finishedDate ?? b.publishedAt)
+    .map((g) => ({year: g.year, countLabel: t('timelineYearCount', {count: g.items.length}), items: g.items}));
 
   const heading = page.heading ?? t('fallbackHeading');
   const lampPrompt = page.lampPrompt ?? t('fallbackLampPrompt');
@@ -86,8 +89,9 @@ export async function LivrosPage({locale}: {locale: string}) {
       </section>
 
       <section className="mt-16">
-        <h2 className="mb-6 font-display text-2xl text-text">{t('timelineTitle')}</h2>
-        <BookTimeline books={reads} emptyLabel={t('emptyTimeline')} />
+        <h2 className="font-display text-2xl text-text">{t('timelineTitle')}</h2>
+        <p className="mb-6 mt-1 text-sm text-text-muted">{t('timelineHint')}</p>
+        <ReadingTimeline groups={timelineGroups} emptyLabel={t('emptyTimeline')} />
       </section>
 
       <section className="mt-16">

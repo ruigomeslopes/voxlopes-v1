@@ -107,6 +107,8 @@
     "authorsSubtitle": "My 5 most-read authors",
     "favouriteKicker": "My favourite",
     "timelineTitle": "Reading journal",
+    "timelineHint": "Drag right to travel back in time.",
+    "timelineYearCount": "{count, plural, one {# book} other {# books}}",
     "emptyTimeline": "No reviews published yet.",
     "wishlistTitle": "To read",
     "wishlistBadge": "wishlist",
