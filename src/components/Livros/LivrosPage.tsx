@@ -89,8 +89,14 @@ export async function LivrosPage({locale}: {locale: string}) {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-center font-display text-3xl text-text">{t('timelineTitle')}</h2>
-        <p className="mb-6 mt-1 text-center text-sm text-text-muted">{t('timelineHint')}</p>
+        {/* Heading only, same max-w-[1043px] px-6 column as the Golden
+            Shelf/Ledger sections above, so the titles share one centred
+            axis — ReadingTimeline itself stays outside this constraint,
+            full-width, so it can still scroll edge-to-edge. */}
+        <div className="max-w-[1043px] px-6">
+          <h2 className="text-center font-display text-3xl text-text">{t('timelineTitle')}</h2>
+          <p className="mb-6 mt-1 text-center text-sm text-text-muted">{t('timelineHint')}</p>
+        </div>
         <ReadingTimeline groups={timelineGroups} emptyLabel={t('emptyTimeline')} labels={{finished: t('timelineFinished')}} />
       </section>
 
