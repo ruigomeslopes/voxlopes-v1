@@ -89,8 +89,8 @@ export async function LivrosPage({locale}: {locale: string}) {
       </section>
 
       <section className="mt-16">
-        <h2 className="font-display text-2xl text-text">{t('timelineTitle')}</h2>
-        <p className="mb-6 mt-1 text-sm text-text-muted">{t('timelineHint')}</p>
+        <h2 className="text-center font-display text-2xl text-text">{t('timelineTitle')}</h2>
+        <p className="mb-6 mt-1 text-center text-sm text-text-muted">{t('timelineHint')}</p>
         <ReadingTimeline groups={timelineGroups} emptyLabel={t('emptyTimeline')} labels={{finished: t('timelineFinished')}} />
       </section>
 
