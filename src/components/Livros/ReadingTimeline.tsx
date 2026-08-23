@@ -181,7 +181,14 @@ export function ReadingTimeline({groups, emptyLabel, labels}: {groups: TimelineG
       onWheel={onWheel}
       onKeyDown={onKeyDown}
     >
-      <div className="relative flex items-start gap-3 px-2">
+      {/* w-max, not the flex default: a block-level flex container's "auto"
+          width fills its *available* space, not its overflowing content —
+          shrink-0 children still visually overflow and scroll correctly,
+          but the box's own reported width (what the rod's inset-x-0 below
+          resolves against) stays capped at the viewport-ish available
+          width, cutting the rod off well before the actual scrollable end.
+          w-max forces this box's width to match its full content extent. */}
+      <div className="relative flex w-max items-start gap-3 px-2">
         <div aria-hidden className="pointer-events-none absolute inset-x-0" style={{top: ROD_TOP}}>
           <div
             className="absolute inset-x-0 top-1/2 h-3 -translate-y-1/2 blur-md"
