@@ -10,7 +10,10 @@ export type TimelineGroup = {year: number; countLabel: string; items: BookCard[]
 type TimelineLabels = {finished: string};
 
 const SPINE_HEIGHT = 208;
-const SPINE_BOUNDS = {min: 64, max: 132};
+// Thin, like a real book spine — width is the "thickness" axis, not meant
+// to compete with the height. Rui's own call after the first pass came out
+// too thick, eating too much horizontal room for too few visible books.
+const SPINE_BOUNDS = {min: 30, max: 56};
 const POST_BLOCK = 60;
 const CONNECTOR = 20;
 const ROD_TOP = POST_BLOCK + CONNECTOR;
@@ -136,6 +139,24 @@ export function ReadingTimeline({groups, emptyLabel, labels}: {groups: TimelineG
     drag.current.down = false;
   }
 
+  function onWheel(e: React.WheelEvent) {
+    if (!trackRef.current) return;
+    // A plain mouse (no trackpad) only ever sends vertical wheel delta —
+    // redirect it to horizontal scroll so those users can navigate the
+    // timeline the same way they scroll anything else, no drag required.
+    // Trackpads/mice already sending real horizontal delta (deltaX) are
+    // left alone, so a genuine horizontal pan isn't doubled. Tradeoff,
+    // accepted deliberately (same pattern many horizontal-row UIs use):
+    // this captures the wheel while the cursor is directly over the
+    // track, so scrolling the page itself needs the mouse to move off
+    // the timeline first — the alternative (no mouse-only affordance at
+    // all) was worse.
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault();
+      trackRef.current.scrollLeft += e.deltaY;
+    }
+  }
+
   function onKeyDown(e: React.KeyboardEvent) {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     const track = trackRef.current;
@@ -157,6 +178,7 @@ export function ReadingTimeline({groups, emptyLabel, labels}: {groups: TimelineG
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
+      onWheel={onWheel}
       onKeyDown={onKeyDown}
     >
       <div className="relative flex items-start gap-3 px-2">
