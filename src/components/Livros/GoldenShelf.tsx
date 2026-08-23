@@ -88,7 +88,13 @@ function AuthorCard({author, favouriteKicker}: {author: FavouriteAuthor; favouri
           </div>
         )}
       </div>
-      <p className="text-center text-sm text-text">{author.name}</p>
+      {/* Fixed light text, not the theme-adaptive text-text token: this
+          card's background is a fixed dark-brown gradient regardless of
+          theme (same reasoning as the gradient itself), so the name must
+          stay light in both themes too — text-text switching to a dark
+          colour in light mode made the name unreadable against the still-
+          dark card. */}
+      <p className="text-center text-sm text-white/90">{author.name}</p>
     </div>
   );
 }
