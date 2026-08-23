@@ -22,8 +22,12 @@ const ROD_TOP = POST_BLOCK + CONNECTOR;
 // `visible` into `auto` per the CSS overflow spec) — an absolutely
 // positioned hover card below the spine would silently get clipped unless
 // real flow-height is reserved for it here, in every column, so the track's
-// own auto-height already includes room for it.
-const TOOLTIP_RESERVE = 100;
+// own auto-height already includes room for it. Sized generously enough
+// for the full card (title, possibly wrapped across 2 lines at the card's
+// own max-width, + rating + date) even for the longest real title, not
+// just a short one — an earlier, tighter reserve fit a one-line title fine
+// but a book with a long series-subtitle title wrapped past it.
+const TOOLTIP_RESERVE = 150;
 const COLUMN_HEIGHT = ROD_TOP + CONNECTOR + SPINE_HEIGHT + TOOLTIP_RESERVE;
 const DRAG_THRESHOLD = 4;
 
@@ -101,7 +105,7 @@ function Spine({book, color, width, finishedLabel, labels}: {book: BookCard; col
           <div
             aria-hidden
             data-testid="timeline-spine-reveal"
-            className="pointer-events-none absolute top-full left-1/2 z-10 mt-2 w-max max-w-[180px] -translate-x-1/2 rounded-lg border border-border bg-surface px-3 py-2 text-center opacity-0 shadow-xl transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
+            className="pointer-events-none absolute top-full left-1/2 z-10 mt-2 w-max max-w-[210px] -translate-x-1/2 rounded-lg border border-border bg-surface px-3 py-2 text-center opacity-0 shadow-xl transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
           >
             <p className="font-display text-sm text-text">{book.title}</p>
             {ratingText && (
@@ -164,20 +168,22 @@ export function ReadingTimeline({groups, emptyLabel, labels}: {groups: TimelineG
 
   function onWheel(e: React.WheelEvent) {
     if (!trackRef.current) return;
-    // A plain mouse (no trackpad) only ever sends vertical wheel delta —
-    // redirect it to horizontal scroll so those users can navigate the
-    // timeline the same way they scroll anything else, no drag required.
-    // Trackpads/mice already sending real horizontal delta (deltaX) are
-    // left alone, so a genuine horizontal pan isn't doubled. Tradeoff,
-    // accepted deliberately (same pattern many horizontal-row UIs use):
-    // this captures the wheel while the cursor is directly over the
-    // track, so scrolling the page itself needs the mouse to move off
-    // the timeline first — the alternative (no mouse-only affordance at
-    // all) was worse.
-    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-      e.preventDefault();
-      trackRef.current.scrollLeft += e.deltaY;
-    }
+    // Always redirect into horizontal scroll, whatever axis the gesture
+    // actually sent — a plain mouse wheel only ever sends deltaY (needs the
+    // redirect to move at all); a trackpad swipe aimed roughly rightward
+    // still carries some deltaY of its own (real gestures are rarely
+    // perfectly axis-aligned). An earlier version only redirected when
+    // |deltaY| > |deltaX| and left everything else to the browser's
+    // default handling — that let the *page itself* pick up the stray
+    // vertical component of an imperfect trackpad swipe, visibly scrolling
+    // the whole section (Rui's own report: the year headings would scroll
+    // out of view while panning through the timeline). Always calling
+    // preventDefault while the cursor is over the track guarantees zero
+    // vertical bleed, at the deliberate cost of the page needing the mouse
+    // to move off the timeline before it can scroll — same tradeoff as
+    // before, just applied consistently instead of only sometimes.
+    e.preventDefault();
+    trackRef.current.scrollLeft += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
   }
 
   function onKeyDown(e: React.KeyboardEvent) {
