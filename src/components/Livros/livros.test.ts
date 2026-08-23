@@ -133,13 +133,26 @@ describe('spineColor', () => {
     expect(hues.size).toBeGreaterThan(1);
   });
 
-  it('stays within the bounded moody saturation/lightness band', () => {
+  it('stays within the bounded moody saturation band, and a sane lightness floor/ceiling', () => {
     for (const seed of ['x', 'y', 'z', 'harry-quebert', 'mrs-dalloway']) {
       const [, , sat, light] = spineColor(seed).match(/hsl\((\d+) (\d+)% (\d+)%\)/) ?? [];
       expect(Number(sat)).toBeGreaterThanOrEqual(35);
       expect(Number(sat)).toBeLessThan(55);
       expect(Number(light)).toBeGreaterThanOrEqual(28);
-      expect(Number(light)).toBeLessThan(42);
+      expect(Number(light)).toBeLessThan(58); // warm hues get boosted well above the old 42 ceiling — see below
+    }
+  });
+
+  it('boosts lightness for warm (red/orange/yellow) hues so they read as their own colour, not brown', () => {
+    // Real book titles whose hash happens to land on a warm hue (checked
+    // directly): without the warmth boost every one of these collapses
+    // into the same muddy olive as every cool-hued spine, which is
+    // exactly what Rui noticed live ("não existe nenhuma lombada a
+    // vermelho, ou a amarelo, ou a laranja").
+    const warmSeeds = ['O Homem que Morreu Duas Vezes', 'O Enigma do Quarto 622', 'A Criada', 'A Paciente Silenciosa'];
+    for (const seed of warmSeeds) {
+      const [, , , light] = spineColor(seed).match(/hsl\((\d+) (\d+)% (\d+)%\)/) ?? [];
+      expect(Number(light)).toBeGreaterThan(41);
     }
   });
 });

@@ -122,13 +122,30 @@ type SpineHsl = {hue: number; saturation: number; lightness: number};
 // than a small fixed palette, so 20+ books have effectively no ceiling on
 // distinct colours; a small fixed list mathematically can't avoid repeats
 // once book count exceeds palette size.
+// Yellow/orange/red hues only read as themselves at higher lightness — at
+// the same low lightness that reads as a convincing dark blue or purple,
+// they desaturate into brown/khaki regardless of saturation (a real
+// perceptual effect, not a bug in the saturation math). Without this
+// correction every warm-hued book collapses into the same muddy olive,
+// which is exactly what Rui noticed ("não existe nenhuma lombada a
+// vermelho, ou a amarelo, ou a laranja"). One wide bump centred on orange
+// (~35°, between red and yellow) covers the whole red→orange→yellow range
+// with substantial boost — two narrower peaks (tried first) left a real
+// dead zone right around true orange, the exact hue that needs it most —
+// tapering to zero by the time a hue is green/blue/purple (already fine).
+function warmthLightnessBoost(hue: number): number {
+  const center = 35;
+  const width = 70;
+  const dist = Math.min(Math.abs(hue - center), 360 - Math.abs(hue - center));
+  return Math.max(0, 1 - dist / width) * 18;
+}
+
 function spineHsl(seed: string): SpineHsl {
   const hash = hashString(seed);
-  return {
-    hue: hash % 360,
-    saturation: 35 + (Math.floor(hash / 360) % 20),
-    lightness: 28 + (Math.floor(hash / 7200) % 14)
-  };
+  const hue = hash % 360;
+  const saturation = 35 + (Math.floor(hash / 360) % 20);
+  const lightness = Math.round(28 + (Math.floor(hash / 7200) % 14) + warmthLightnessBoost(hue));
+  return {hue, saturation, lightness};
 }
 
 function toCss({hue, saturation, lightness}: SpineHsl): string {
