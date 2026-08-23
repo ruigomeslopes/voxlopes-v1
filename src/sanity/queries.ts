@@ -81,7 +81,6 @@ export const LIVROS_PAGE_QUERY = defineQuery(`
 // Book counts per status for a locale (one article per book per locale).
 export const BOOK_STATS_QUERY = defineQuery(`{
   "read": count(*[_type == "article" && category == "livros" && language == $locale && bookMeta.status == "read"]),
-  "reading": count(*[_type == "article" && category == "livros" && language == $locale && bookMeta.status == "reading"]),
   "wishlist": count(*[_type == "article" && category == "livros" && language == $locale && bookMeta.status == "wishlist"])
 }`);
 
@@ -91,7 +90,8 @@ export const CURRENT_READS_QUERY = defineQuery(`
   | order(publishedAt desc){
     "slug": slug.current, title, coverImage{..., "lqip": asset->metadata.lqip},
     "author": bookMeta.author, "rating": bookMeta.rating, "status": bookMeta.status,
-    "pages": bookMeta.pages, "quote": bookMeta.quote, "genre": bookMeta.genre
+    "pages": bookMeta.pages, "currentPage": bookMeta.currentPage,
+    "quote": bookMeta.quote, "genre": bookMeta.genre
   }
 `);
 
@@ -113,6 +113,13 @@ export const READ_TIMELINE_QUERY = defineQuery(`
     "author": bookMeta.author, "rating": bookMeta.rating, "status": bookMeta.status,
     "pages": bookMeta.pages, "finishedDate": bookMeta.finishedDate,
     "favourite": bookMeta.favourite, "quote": bookMeta.quote, "genre": bookMeta.genre
+  }
+`);
+
+// Top-5 favourite authors for "A Estante Dourada" — locale-neutral, no $locale param.
+export const FAVOURITE_AUTHORS_QUERY = defineQuery(`
+  *[_type == "favouriteAuthor"] | order(order asc){
+    name, favouriteBookTitle, "photo": photo{..., "lqip": asset->metadata.lqip}
   }
 `);
 
