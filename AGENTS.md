@@ -8,6 +8,23 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 Personal website + blog for Rui Lopes. Next.js 16 + Tailwind 4 + Sanity (embedded Studio) + next-intl (PT/EN). Full context: `docs/PRD.md`, `docs/ARCHITECTURE.md`. Decisions: `docs/decisions/`.
 
+## Collaboration (Rui + Diogo)
+
+Two-person team, each on their own machine with their own Claude Code session, working in parallel:
+- **Rui Lopes** (`github.com/ruigomeslopes`) — repo owner.
+- **Diogo Silva** (`github.com/diogo-costa-silva`) — collaborator (Write access).
+
+Three independent permission layers — each has its own invite; never share credentials across them or in chat:
+1. **GitHub** (`ruigomeslopes/voxlopes-v1`, private) — code.
+2. **Sanity** (`manage.sanity.io`, project `ybcb9481`) — content. Diogo has Editor access and logs in with his own account (`npx sanity login`); no shared tokens for Studio editing.
+3. **Vercel** (if/when deploy access is needed) — production; a separate invite, not covered by the above two.
+
+Workflow is GitHub Flow: every change reaches `main` only via a Pull Request reviewed by the other person — that review **is** the "co-auditoria." The repo is private on GitHub's free plan, so native branch protection isn't available (confirmed: the API returns 403 for it). A project-level `PreToolUse` hook (`.claude/hooks/block-main-push.sh`, wired in `.claude/settings.json`) blocks direct `git push` to `main` as a technical substitute — never disable it to work around this.
+
+A `SessionStart` hook (`.claude/hooks/session-sync-check.sh`) runs automatically at the start of every session in this repo: fetches `origin`, reports branch drift against `main` and against its own remote tracking branch, lists open PRs, and surfaces `docs/STATUS.md`/`docs/DEVLOG.md` freshness. This supplements — it does not replace — actually reading `docs/STATUS.md` and `docs/ROADMAP.md` per the session protocol below.
+
+Practical note: with two people using AI-assisted coding in parallel, loosely-scoped branches ("vibecoding") are the norm, not an exception. The defense against conflicts isn't delimiting tasks by file — it's keeping `feat/*`/`fix/*` branches short-lived and merging `origin/main` into them frequently, so any overlap surfaces small and early rather than after days of divergence.
+
 ## Session protocol (mandatory)
 
 **Start:**
