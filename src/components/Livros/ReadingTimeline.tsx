@@ -31,9 +31,12 @@ const DRAG_THRESHOLD = 4;
 // titles need smaller print to fit, same as a real book spine. A per-
 // character heuristic, not a measured fit — tuned live against real titles
 // rather than computed precisely (a decorative label, not critical text).
+// Floor raised from an earlier 9px after Rui's own "not very legible" call —
+// past a point, truncating (the ellipsis fallback below) reads better than
+// shrinking text into illegibility.
 function titleFontSize(title: string): number {
-  const size = (SPINE_HEIGHT * 0.78) / (title.length * 0.62);
-  return Math.max(9, Math.min(15, size));
+  const size = (SPINE_HEIGHT * 0.78) / (title.length * 0.55);
+  return Math.max(11, Math.min(16, size));
 }
 
 function YearPost({year, countLabel}: {year: number; countLabel: string}) {
@@ -65,11 +68,25 @@ function Spine({book, color, width, finishedLabel, labels}: {book: BookCard; col
         href={{pathname: '/livros/[slug]', params: {slug: book.slug}}}
         data-testid="timeline-spine"
         aria-label={details ? `${book.title} — ${details}` : book.title}
-        className="group relative flex items-center justify-center overflow-visible rounded-t-sm shadow-lg ring-1 ring-black/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-        style={{width, height: SPINE_HEIGHT, background: color}}
+        className="group relative flex items-center justify-center overflow-visible rounded-t-sm shadow-[inset_-2px_0_3px_rgba(0,0,0,0.35),0_10px_15px_-3px_rgba(0,0,0,0.4)] ring-1 ring-black/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        style={{
+          width,
+          height: SPINE_HEIGHT,
+          // Cylindrical read — same gradient shape as the LampHero spines
+          // (darker at both edges, the base colour full-strength across the
+          // middle), so a flat-fill rectangle reads as a rounded spine.
+          background: `linear-gradient(90deg, color-mix(in srgb, ${color} 55%, black) 0%, ${color} 18%, ${color} 82%, color-mix(in srgb, ${color} 55%, black) 100%)`
+        }}
       >
+        {/* Embossed head/tail ridge lines — same technique and position as
+            the LampHero spines, kept clear of the vertically-centred title
+            text below. Decorative, not text, so aria-hidden. */}
+        <span aria-hidden className="absolute inset-x-0 top-[7%] h-px" style={{background: 'rgba(255,255,255,0.22)'}} />
+        <span aria-hidden className="absolute inset-x-0 top-[9%] h-px" style={{background: 'rgba(0,0,0,0.5)'}} />
+        <span aria-hidden className="absolute inset-x-0 bottom-[9%] h-px" style={{background: 'rgba(255,255,255,0.22)'}} />
+        <span aria-hidden className="absolute inset-x-0 bottom-[7%] h-px" style={{background: 'rgba(0,0,0,0.5)'}} />
         <span
-          className="max-h-full overflow-hidden text-ellipsis whitespace-nowrap px-1 font-display text-white/90"
+          className="max-h-full overflow-hidden text-ellipsis whitespace-nowrap px-1 font-sans font-bold text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.55)]"
           style={{writingMode: 'vertical-rl', transform: 'rotate(180deg)', fontSize: titleFontSize(book.title)}}
         >
           {book.title}
