@@ -107,7 +107,7 @@
     "authorsSubtitle": "Os meus 5 autores mais lidos",
     "favouriteKicker": "O meu preferido",
     "timelineTitle": "Diário de leitura",
-    "timelineHint": "Arrasta para a direita e viaja no tempo.",
+    "timelineHint": "Arrasta para a direita e viaja no tempo",
     "timelineYearCount": "{count, plural, one {# livro} other {# livros}}",
     "timelineFinished": "Terminado em",
     "emptyTimeline": "Ainda sem reviews publicadas.",

@@ -118,7 +118,7 @@ export function GoldenShelf({
 
   return (
     <div data-testid="golden-shelf" className="px-6 py-8">
-      <h2 className="text-center font-display text-4xl text-text">{title}</h2>
+      <h2 className="text-center font-display text-3xl text-text">{title}</h2>
       <p className="mt-4 text-center text-base uppercase tracking-wide text-text/85">{subtitle}</p>
 
       {!!books.length && (
