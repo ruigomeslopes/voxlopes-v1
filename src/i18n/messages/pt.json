@@ -111,16 +111,6 @@
     "timelineYearCount": "{count, plural, one {# livro} other {# livros}}",
     "timelineFinished": "Terminado em",
     "emptyTimeline": "Ainda sem reviews publicadas.",
-    "wishlistTitle": "Por ler",
-    "wishlistBadge": "desejado",
-    "emptyWishlist": "Lista de desejos vazia.",
-    "coverWallTitle": "A estante",
-    "lightbox": {
-      "close": "Fechar",
-      "of": "de",
-      "prev": "Anterior",
-      "next": "Seguinte"
-    },
     "ctaBand": "Próximo capítulo",
     "ctaBandSub": "Ver todas as leituras",
     "fallbackHeading": "Livros",

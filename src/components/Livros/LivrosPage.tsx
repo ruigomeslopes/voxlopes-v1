@@ -8,7 +8,7 @@ import {
   WISHLIST_SPOTLIGHT_QUERY, READ_TIMELINE_QUERY, FAVOURITE_AUTHORS_QUERY
 } from '@/sanity/queries';
 import {
-  pickSpotlight, zeroFillStats, aggregateBookStats, pickFavourites, collectCovers,
+  pickSpotlight, zeroFillStats, aggregateBookStats, pickFavourites,
   type BookCard, type FavouriteAuthor
 } from './livros';
 import {groupByYear} from '@/lib/groupByYear';
@@ -17,8 +17,6 @@ import {LampHero} from './LampHero';
 import {ReadingLedger} from './ReadingLedger';
 import {GoldenShelf} from './GoldenShelf';
 import {ReadingTimeline} from './ReadingTimeline';
-import {Wishlist} from './Wishlist';
-import {CoverWall} from './CoverWall';
 import {NextChapterCTA} from './NextChapterCTA';
 
 export async function LivrosPage({locale}: {locale: string}) {
@@ -42,7 +40,6 @@ export async function LivrosPage({locale}: {locale: string}) {
   const spotlight = pickSpotlight((reading ?? []) as BookCard[], wishlistBooks);
   const ledger = aggregateBookStats(reads, stats);
   const favourites = pickFavourites(reads);
-  const covers = collectCovers(reads);
   const authors = (favouriteAuthors ?? []) as FavouriteAuthor[];
   const timelineGroups = groupByYear(reads, (b) => b.finishedDate ?? b.publishedAt)
     .map((g) => ({year: g.year, countLabel: t('timelineYearCount', {count: g.items.length}), items: g.items}));
@@ -50,7 +47,6 @@ export async function LivrosPage({locale}: {locale: string}) {
   const heading = page.heading ?? t('fallbackHeading');
   const lampPrompt = page.lampPrompt ?? t('fallbackLampPrompt');
   const narrative = page.intro?.length ? <PortableText value={page.intro} /> : <p>{t('fallbackIntro')}</p>;
-  const lightboxLabels = {close: t('lightbox.close'), of: t('lightbox.of'), prev: t('lightbox.prev'), next: t('lightbox.next')};
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-16">
@@ -99,18 +95,6 @@ export async function LivrosPage({locale}: {locale: string}) {
         </div>
         <ReadingTimeline groups={timelineGroups} emptyLabel={t('emptyTimeline')} labels={{finished: t('timelineFinished')}} />
       </section>
-
-      <section className="mt-16">
-        <h2 className="mb-6 font-display text-2xl text-text">{t('wishlistTitle')}</h2>
-        <Wishlist books={wishlistBooks} emptyLabel={t('emptyWishlist')} badgeLabel={t('wishlistBadge')} />
-      </section>
-
-      {!!covers.length && (
-        <section className="mt-16">
-          <h2 className="mb-6 font-display text-2xl text-text">{t('coverWallTitle')}</h2>
-          <CoverWall captures={covers} labels={lightboxLabels} />
-        </section>
-      )}
 
       <NextChapterCTA label={t('ctaBand')} sub={t('ctaBandSub')} />
     </div>

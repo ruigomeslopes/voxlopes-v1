@@ -111,16 +111,6 @@
     "timelineYearCount": "{count, plural, one {# book} other {# books}}",
     "timelineFinished": "Finished on",
     "emptyTimeline": "No reviews published yet.",
-    "wishlistTitle": "To read",
-    "wishlistBadge": "wishlist",
-    "emptyWishlist": "Wishlist is empty.",
-    "coverWallTitle": "The bookcase",
-    "lightbox": {
-      "close": "Close",
-      "of": "of",
-      "prev": "Previous",
-      "next": "Next"
-    },
     "ctaBand": "Next chapter",
     "ctaBandSub": "See all readings",
     "fallbackHeading": "Books",

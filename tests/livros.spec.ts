@@ -80,23 +80,6 @@ test.describe('livros world (desktop)', () => {
     await expect(spines.first()).toBeFocused();
   });
 
-  test('wishlist renders and a wishlist card navigates', async ({page}) => {
-    await page.goto('/livros');
-    await expect(page.getByTestId('wishlist-grid')).toBeVisible();
-    await page.getByTestId('wishlist-card').first().click();
-    await expect(page).toHaveURL(/\/livros\//);
-  });
-
-  test('cover wall opens the lightbox, navigates and closes', async ({page}) => {
-    await page.goto('/livros');
-    await page.getByTestId('cover-thumb').first().click();
-    await expect(page.getByTestId('lightbox')).toBeVisible();
-    await page.getByTestId('lightbox-next').click();
-    await expect(page.getByTestId('lightbox')).toBeVisible();
-    await page.getByTestId('lightbox-close').click();
-    await expect(page.getByTestId('lightbox')).toHaveCount(0);
-  });
-
   test('next-chapter CTA routes to the books-filtered grid', async ({page}) => {
     await page.goto('/livros');
     await page.getByTestId('next-chapter-start').click();

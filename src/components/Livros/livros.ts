@@ -1,5 +1,3 @@
-import type {Capture} from '@/components/Videojogos/videojogos';
-
 export type BookStatus = 'read' | 'reading' | 'wishlist';
 
 export type BookCard = {
@@ -73,25 +71,6 @@ export function pickFavourites(reads: BookCard[]): BookCard[] {
   const flagged = reads.filter((b) => b.favourite === true);
   if (flagged.length) return flagged.slice(0, 5);
   return reads.slice().sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)).slice(0, 5);
-}
-
-// Input is the read books (READ_TIMELINE result).
-// Read-book covers → the shared Lightbox Capture shape. gameTitle = title,
-// platform = author, caption = the highlighted quote. Skips books with no cover.
-export function collectCovers(reads: BookCard[]): Capture[] {
-  const out: Capture[] = [];
-  for (const b of reads) {
-    if (!b.coverImage) continue;
-    out.push({
-      image: b.coverImage,
-      alt: b.author ? `${b.title} — ${b.author}` : b.title,
-      caption: b.quote,
-      gameTitle: b.title,
-      platform: b.author,
-      slug: b.slug
-    });
-  }
-  return out;
 }
 
 const SPINE_PAGE_SCALE_MIN = 60;
