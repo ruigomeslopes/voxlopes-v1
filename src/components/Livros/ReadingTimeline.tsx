@@ -4,7 +4,7 @@ import {useRef} from 'react';
 import {useFormatter} from 'next-intl';
 import {Link} from '@/i18n/navigation';
 import {StarRating} from '@/components/ui/StarRating';
-import {spineWidth, assignSpineColors, type BookCard} from './livros';
+import {spineWidth, assignSpineColors, stripSeriesSuffix, type BookCard} from './livros';
 
 export type TimelineGroup = {year: number; countLabel: string; items: BookCard[]};
 type TimelineLabels = {finished: string};
@@ -57,6 +57,12 @@ function YearPost({year, countLabel}: {year: number; countLabel: string}) {
 }
 
 function Spine({book, color, width, finishedLabel, labels}: {book: BookCard; color: string; width: number; finishedLabel: string | null; labels: TimelineLabels}) {
+  // The spine itself shows a shortened title — dropping a trailing
+  // "(Series #N)" suffix, per Rui's call that it made an already-cramped
+  // label busier without adding anything at that scale. The full title
+  // (with the suffix) stays in aria-label and the hover-reveal card,
+  // where there's room for it and it can actually help disambiguate.
+  const shortTitle = stripSeriesSuffix(book.title);
   const ratingText = book.rating ? `${book.rating}/5` : null;
   const details = [ratingText, finishedLabel ? `${labels.finished} ${finishedLabel}` : null].filter(Boolean).join(' · ');
 
@@ -87,9 +93,9 @@ function Spine({book, color, width, finishedLabel, labels}: {book: BookCard; col
         <span aria-hidden className="absolute inset-x-0 bottom-[7%] h-px" style={{background: 'rgba(0,0,0,0.5)'}} />
         <span
           className="max-h-full overflow-hidden text-ellipsis whitespace-nowrap px-1 font-sans font-bold text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.55)]"
-          style={{writingMode: 'vertical-rl', transform: 'rotate(180deg)', fontSize: titleFontSize(book.title)}}
+          style={{writingMode: 'vertical-rl', transform: 'rotate(180deg)', fontSize: titleFontSize(shortTitle)}}
         >
-          {book.title}
+          {shortTitle}
         </span>
         {details && (
           <div

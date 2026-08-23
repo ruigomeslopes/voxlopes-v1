@@ -3,7 +3,7 @@ import {beforeEach, describe, expect, it} from 'vitest';
 import {
   pickSpotlight, zeroFillStats,
   aggregateBookStats, countDistinctAuthors, pickFavourites, collectCovers,
-  spineWidth, spineColor, assignSpineColors,
+  spineWidth, spineColor, assignSpineColors, stripSeriesSuffix,
   type BookCard, type Stats
 } from './livros';
 import {LAMP_KEY, readLamp, writeLamp} from './livros';
@@ -186,6 +186,24 @@ describe('assignSpineColors', () => {
   it('is a pure function of the input order — same books in, same colours out', () => {
     const books = [book({slug: 'a'}), book({slug: 'b'}), book({slug: 'c'})];
     expect(assignSpineColors(books)).toEqual(assignSpineColors(books));
+  });
+});
+
+describe('stripSeriesSuffix', () => {
+  it('drops a trailing "(Series #N)" suffix', () => {
+    expect(stripSeriesSuffix('A Maldição (Bruno Saraiva #2)')).toBe('A Maldição');
+  });
+
+  it('drops a trailing parenthetical with an English subtitle', () => {
+    expect(stripSeriesSuffix('O Segredo da Criada (The Housemaid #2)')).toBe('O Segredo da Criada');
+  });
+
+  it('leaves a title with no parenthetical untouched (besides trimming)', () => {
+    expect(stripSeriesSuffix('O Naufrágio')).toBe('O Naufrágio');
+  });
+
+  it('trims stray trailing whitespace even without a parenthetical', () => {
+    expect(stripSeriesSuffix('A Rapariga na Água ')).toBe('A Rapariga na Água');
   });
 });
 

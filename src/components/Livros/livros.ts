@@ -166,6 +166,15 @@ export function assignSpineColors(books: BookCard[]): string[] {
   return colors;
 }
 
+// Drops a trailing "(Series Name #N)" suffix for display on the cramped
+// timeline spine — the full title (with the suffix) stays available
+// wherever there's room for it (aria-label, the hover-reveal card).
+// Only strips a *trailing* parenthetical, so a title that genuinely ends
+// mid-sentence some other way is left alone.
+export function stripSeriesSuffix(title: string): string {
+  return title.replace(/\s*\([^)]*\)\s*$/, '').trim();
+}
+
 export const LAMP_KEY = 'voxlopes:lamp';
 
 export function readLamp(): boolean {
